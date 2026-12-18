@@ -12,6 +12,7 @@ dist/
 build/
 
 # Environments and secrets
+ProjectProposal.pdf
 .venv/
 .env
 .env.*
@@ -22,6 +23,9 @@ build/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local learning notes
+docs/learning-notes.local.md
 
 # Notebooks
 .ipynb_checkpoints/
