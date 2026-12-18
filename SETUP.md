@@ -6,5 +6,5 @@
 - Kept the proposal and downloaded PDFs out of the current GitHub files.
 - Simplified the repository to a starting point with a README and source list.
 
-The team still needs to decide the tools, models, runtime, task split, and final scope.
+Nneeds to decide the tools, models, runtime, task split, and final scope.
 The README flowchart illustrates the proposal; it is not an implemented system.
