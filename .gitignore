@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+
+# Environments and secrets
+.venv/
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Project data and generated artifacts
+data/raw/**
+data/interim/**
+data/processed/**
+artifacts/**
+models/**
+*.db
+*.sqlite
+*.sqlite3
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep

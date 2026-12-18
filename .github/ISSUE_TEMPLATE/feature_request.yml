@@ -1,0 +1,34 @@
+name: Feature or experiment
+description: Propose an implementation task or research experiment
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: What user or research problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: Proposed approach
+      description: Outline the implementation or experiment and relevant alternatives.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable conditions that make this work complete.
+      placeholder: |
+        - [ ] Criterion one
+        - [ ] Criterion two
+    validations:
+      required: true
+  - type: textarea
+    id: reproducibility
+    attributes:
+      label: Data and reproducibility notes
+      description: Identify affected datasets, metrics, models, prompts, and expected artifacts.
