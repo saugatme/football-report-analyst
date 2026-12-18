@@ -1,64 +1,65 @@
 # Football Report Analyst
 
 A university project for **ID2223: Scalable Machine Learning and Deep Learning**.
-We are building a system that answers questions about FIFA World Cup 2026 match
-reports and cites the report pages supporting each answer.
 
-**Status:** starter data and project plan ready. The RAG pipeline is next.
+We aim to answer natural-language questions about FIFA World Cup 2026 post-match
+reports, with supporting statistics and citations to the original report pages.
+
+> **Status:** initial repository and starter data. The team has yet to decide the
+> implementation tools, models, and runtime.
 
 ## The idea
 
+Long match reports contain detailed player and team statistics. Retrieval-augmented
+generation (RAG) could make this information easier to search, explain, and compare
+across matches.
+
+## Proposed system
+
+The flow below reflects the project proposal. SQL, calculator tools, and agent routing
+are potential extensions; the final architecture will be agreed by the team.
+
+```mermaid
+flowchart LR
+    PDF[Match-report PDFs] --> EX[Layout-aware extraction]
+    EX --> CH[Metadata-tagged text chunks]
+    EX --> DB[(SQLite statistics)]
+    CH --> VX[(Vector index)]
+    Q[Question] --> RT{Retrieval / optional agent}
+    RT --> VX
+    RT -.-> DB
+    RT -.-> CALC[Optional calculator]
+    VX --> LLM[Open-weight LLM]
+    DB -.-> LLM
+    CALC -.-> LLM
+    LLM --> A[Answer with page citations]
+```
+
+## Starter data
+
+Six Group E reports from the
+[FIFA Training Centre](https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/match-report-hub.php)
+have been downloaded locally, including Germany–Curaçao: **314 pages, about 33 MB**.
+
+The direct download links are in [data/sources.csv](data/sources.csv). Teammates can
+download those PDFs into `data/raw/`. Reports and the original project proposal stay
+local; GitHub contains the source list rather than the PDFs.
+
+## Evaluation idea
+
+The proposal suggests around 30 manually verified questions covering fact lookups,
+calculations, and cross-match comparisons. We intend to compare answers with and
+without retrieval, checking accuracy, retrieval recall, and citation correctness.
+Agentic RAG and GraphRAG remain optional extensions.
+
+## Repository
+
 ```text
-PDF reports → extract text with page numbers → split into chunks
-            → embed and retrieve relevant chunks → LLM answer with citations
+README.md          Project overview and proposed flow
+SETUP.md           Brief record of setup completed so far
+data/sources.csv   Links to the starter reports
+data/raw/          Local PDFs (ignored by Git)
 ```
 
-Start with standard RAG. Add SQLite/calculator tools for exact numerical questions
-after the baseline works. Agentic RAG and GraphRAG are optional extensions.
-
-## Start here
-
-Install Python 3.12 and [uv](https://docs.astral.sh/uv/), then:
-
-```bash
-git clone https://github.com/saugatme/football-report-analyst.git
-cd football-report-analyst
-uv sync
-uv run python scripts/download_data.py
-```
-
-The downloader fetches six Group E reports from FIFA, checks that they are readable
-PDFs, and records page counts and checksums locally. Existing reports are verified
-and reused. See [data/README.md](data/README.md) for sources.
-
-## Layout
-
-```text
-data/                       Source list and local reports
-scripts/download_data.py    Download the starter dataset
-src/football_report_analyst/ Python package; pipeline to be implemented
-docs/plan.md                What to build, in what order
-docs/workflow.md            Team Git and GitHub workflow
-docs/learning.md            RAG learning path and ChatGPT handoff
-pyproject.toml + uv.lock    Reproducible Python environment
-```
-
-## How we work
-
-Pick one small task, work on a branch, show an example result, and open a pull request
-for a teammate to review. Follow the [plan](docs/plan.md) and
-[workflow](docs/workflow.md).
-
-Ruff is an optional helper: `uv run ruff check .` or `uv run ruff format .`.
-There are no mandatory hooks, type checks, coverage gates, or CI workflows.
-
-## Evaluation goal
-
-Build about 30 manually checked questions across fact lookup, within-match calculation,
-and cross-match comparison. Compare LLM-only and standard RAG using answer accuracy,
-retrieval recall@k, and citation correctness. Keep the same model and question set
-across comparisons; label optional experiments separately.
-
-The proposal stays local as `ProjectProposal.pdf`. Raw reports, generated data, and
-model weights also stay out of Git; teammates reproduce the downloads from the source
-list. Attribute FIFA in derived results.
+See [SETUP.md](SETUP.md) for what has been done. Implementation and run instructions
+will follow once the team agrees on the approach.

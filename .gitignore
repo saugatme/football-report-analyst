@@ -24,9 +24,6 @@ ProjectProposal.pdf
 .DS_Store
 Thumbs.db
 
-# Local learning notes
-docs/learning-notes.local.md
-
 # Notebooks
 .ipynb_checkpoints/
 
