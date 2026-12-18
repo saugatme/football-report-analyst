@@ -1,11 +1,9 @@
 # Football Report Analyst
 
-A university project for **ID2223: Scalable Machine Learning and Deep Learning**.
-
 We aim to answer natural-language questions about FIFA World Cup 2026 post-match
 reports, with supporting statistics and citations to the original report pages.
 
-> **Status:** initial repository and starter data. The team has yet to decide the
+> **Status:** initial repository and starter data. Yet to decide the
 > implementation tools, models, and runtime.
 
 ## The idea
@@ -17,7 +15,7 @@ across matches.
 ## Proposed system
 
 The flow below reflects the project proposal. SQL, calculator tools, and agent routing
-are potential extensions; the final architecture will be agreed by the team.
+are potential extensions; the final architecture will be agreed
 
 ```mermaid
 flowchart LR
@@ -62,4 +60,4 @@ data/raw/          Local PDFs (ignored by Git)
 ```
 
 See [SETUP.md](SETUP.md) for what has been done. Implementation and run instructions
-will follow once the team agrees on the approach.
+will follow.
