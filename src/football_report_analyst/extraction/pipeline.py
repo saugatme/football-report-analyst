@@ -1,13 +1,14 @@
 import json
 from pathlib import Path
 
-from .reader import read_pdf, classify_page, extract_match_metadata
+from .reader import read_pdf, classify_page, extract_match_metadata, write_page_inventory
 from .tables import (
     extract_distributions, extract_offers, extract_defensive, extract_team_summary,
     extract_phases_of_play,
     extract_lineups,
 )
 from .physical import extract_physical, PHYSICAL_UNITS
+from .evidence import capture_pages
 from .validation import (
     validate_distributions,
     validate_zone_distances,
@@ -173,10 +174,37 @@ def extract_report(
             record.update(match_context)
     team_summary["in_contest"].update(match_context)
 
+    page_records = capture_pages(pdf_path, output_dir)
+    expected_pages = list(range(1, len(pages) + 1))
+    actual_pages = [record["page"] for record in page_records]
+    checks.append({
+        "statistic": "page_capture_coverage", "extracted": actual_pages, "expected": expected_pages,
+        "source": pdf_path.name, "status": "PASS" if actual_pages == expected_pages else "MISMATCH",
+    })
+    missing_images = [record["page"] for record in page_records if not (Path(output_dir) / record["image_path"]).is_file()]
+    checks.append({
+        "statistic": "page_capture_images", "missing_pages": missing_images,
+        "source": pdf_path.name, "status": "PASS" if not missing_images else "MISMATCH",
+    })
+    if actual_pages != expected_pages or missing_images:
+        raise ValueError("Incomplete page evidence capture; report output was not replaced.")
+    for record in page_records:
+        record.update(match_context)
+
     result = {
-        "schema_version": "1.7",
+        "schema_version": "2.0",
         "source": pdf_path.name,
         "match_metadata": match_metadata,
+        "page_records": page_records,
+        "evidence_summary": {
+            "captured_pages": len(page_records),
+            "searchable_content_pages": sum(record["search_eligible"] for record in page_records),
+            "structured_pages": sum(record["structured_support"] == "parser_available" for record in page_records),
+            "partially_structured_pages": sum(record["structured_support"] == "partial_parser_available" for record in page_records),
+            "raw_evidence_pages": sum(record["structured_support"] == "not_implemented" for record in page_records),
+            "table_detection_errors": [record["page"] for record in page_records if record["table_detection_error"]],
+            "chart_interpretation": "Visual evidence is preserved; unparsed chart relationships require visual verification.",
+        },
         "phase_records": phase_records,
         "lineup_records": lineup_records,
         "phase_units": "%",
@@ -207,6 +235,7 @@ def extract_report(
             "lineup_starting_eleven", "lineup_starting_goalkeeper",
             "lineup_active_player_coverage", "lineup_starter_performance_coverage",
             "lineup_player_names",
+            "page_capture_coverage", "page_capture_images",
         ],
         "validation": checks,
     }
@@ -218,3 +247,42 @@ def extract_report(
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return output_path
+
+
+def extract_corpus(input_dir: str | Path, output_dir: str | Path) -> dict:
+    """Discover the inspected layouts and process every report in a directory."""
+    input_dir, output_dir = Path(input_dir), Path(output_dir)
+    paths = sorted(input_dir.glob("*.pdf"))
+    if not paths:
+        raise ValueError("No report PDFs found.")
+    reports = []
+    for path in paths:
+        pages = read_pdf(path)
+        families = {}
+        for page in pages:
+            family = classify_page(page)[0]
+            families.setdefault(family, []).append(page)
+        required = {"match_cover": 1, "team_summary": 1, "player_distributions": 2,
+                    "player_physical": 2, "player_offers": 2}
+        for family, count in required.items():
+            if len(families.get(family, [])) != count:
+                raise ValueError(f"{path.name}: ambiguous {family} pages.")
+        match = extract_match_metadata(families["match_cover"][0])
+        output = extract_report(
+            path, output_dir, left_team=match["left_team"], right_team=match["right_team"],
+            summary_page=families["team_summary"][0]["page"],
+            left_page=families["player_distributions"][0]["page"],
+            right_page=families["player_distributions"][1]["page"],
+            left_physical_page=families["player_physical"][0]["page"],
+            right_physical_page=families["player_physical"][1]["page"],
+            left_offers_page=families["player_offers"][0]["page"],
+            right_offers_page=families["player_offers"][1]["page"],
+        )
+        data = json.loads(output.read_text(encoding="utf-8"))
+        reports.append({"source": path.name, "output": output.name, "match_id": match["match_id"],
+                        "checks": len(data["validation"]), **data["evidence_summary"]})
+    inventory = write_page_inventory(paths, output_dir / "page_inventory.csv")
+    return {"reports": reports, "report_count": len(reports),
+            "captured_pages": sum(r["captured_pages"] for r in reports),
+            "searchable_content_pages": sum(r["searchable_content_pages"] for r in reports),
+            "data_checks": sum(r["checks"] for r in reports), "inventory": str(inventory)}

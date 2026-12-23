@@ -1,0 +1,116 @@
+# Extraction and retrieval notes
+
+## What is implemented
+
+The local workflow captures every page of the six PDFs, extracts known structured
+tables, prepares cited chunks, builds a SQLite index, retrieves evidence, and
+computes supported player totals/rankings. It assembles a prompt for generation.
+It does not call an LLM or an embedding API.
+
+Run `python scripts/run_pipeline.py --build` or the build cell in
+`notebook/04_retrieval.ipynb`. Captured page assets are cached by PDF checksum.
+
+## Extraction coverage has two meanings
+
+- **Page capture:** all 314 pages retain native text, word/block coordinates,
+  rendered images, and native table cells where detection succeeds.
+- **Semantic parsing:** 66 pages have custom structured parsers, six have partial
+  lineup parsing, and 194 content pages retain raw layout/visual evidence.
+- **Search eligibility:** 266 content pages are indexed; 42 section dividers and
+  six blank pages are preserved but excluded from search.
+
+Raw capture is not a claim that every chart relationship or event icon has been
+understood. Automatically detected tables are marked `unverified_layout`.
+Pass-network edges, plot symbols, formation relationships, and other visual-only
+facts require the page image and a person, a future vision model, or a dedicated
+semantic parser. The system must not invent those associations from text order.
+
+## Source data and citations
+
+Each `<report>_extraction.json` contains the match metadata, structured record
+groups, `page_records`, units, and scoped validation results. Records preserve
+their source PDF and one-based page number. Match ID, date, group, and stage are
+carried into retrieval metadata.
+
+Page-image paths are relative to the directory containing the extracted JSON:
+`data/processed`. For example, resolve a returned `image_path` with
+`project / "data/processed" / image_path`. The original PDFs remain the source of
+truth. Generated images, caches, chunks, and SQLite files can be rebuilt locally.
+
+## Chunking
+
+`retrieval.py` keeps coherent team, player, phase, lineup, and match records
+together. It retains readable text, original structured values, units, and
+citation/filter metadata.
+
+Longer page text uses 350-word windows and 40-word overlap without crossing page
+boundaries. Detected tables use groups of eight rows with their detected headers.
+These chunks are labelled as raw layout evidence requiring visual verification.
+Validation logs are never treated as football evidence.
+
+The JSONL corpus is `data/processed/retrieval_chunks.jsonl`.
+
+## Indexing
+
+`search.py` creates `data/processed/retrieval.sqlite3` with:
+
+- A chunk store containing text, metadata, units, and original records.
+- An FTS5 index using BM25 keyword ranking, English stemming, and diacritic handling.
+- A typed numerical fact store for calculations.
+- A match catalogue describing the indexed scope.
+
+The index is rebuilt into a temporary database and replaced only after success.
+Query values are bound parameters. Rebuilding does not append duplicate rows.
+BM25 is lexical retrieval; it is not neural semantic search, and its scores are
+not confidence probabilities.
+
+## Retrieving evidence
+
+`search(...)` accepts keywords and optional match/team/player/group/table filters.
+`retrieve_question(...)` adds a small explicit English router for common examples:
+
+- What was Germany's xG against Côte d'Ivoire?
+- Who scored the most goals in Group E?
+- How many goals did Kai Havertz score in Group E?
+- Which player covered the most total distance in Group E?
+
+Unrecognised wording falls back to keyword search. This is not a general-purpose
+natural-language SQL agent. Ambiguous names, complicated conditions, or questions
+about visual-only data should be reviewed rather than assumed to be understood.
+
+## Numerical questions
+
+`rank_players(...)` uses a whitelisted metric and the appropriate player table.
+For example, goals come from distribution records and distance from physical
+records. The same metric from another table is not added again.
+
+SUM, MAX, and AVG are explicit operations. Ties at a ranking cutoff are retained.
+Every result carries all contributing match/source/page references. Original
+units are preserved; a generator must explain any requested unit conversion.
+
+The current corpus is six Group E matches, not all World Cup matches. A request
+for a tournament-wide leader is rejected when that scope is not covered.
+
+## Generation handoff
+
+The retrieval result includes evidence, applied filters, corpus scope, and a
+grounded prompt. A later generation component can send that prompt to a local
+model or a separately configured API.
+
+`prepare_generation_input(retrieved, processed)` also prepares deduplicated,
+cited PNG image data URLs when raw evidence requires visual verification. It
+does not transmit them. A vision-capable model is required for that payload;
+missing images or an image-limit overflow block `ready_for_generation`.
+Image paths are restricted to the configured evidence directory. Avoid printing
+the full image data URLs; inspect image counts or use the notebook image cell.
+
+The prompt requires source/page citations, scope qualification, and abstention
+when evidence is insufficient. Raw chart evidence must be visually checked before
+claiming a numeric relationship that has not been semantically extracted.
+
+## Notebook workflow
+
+Keep the setup and build cells in `04_retrieval.ipynb`. After Python module edits,
+rerun the build cell to refresh the corpus/index. Edit `question` and rerun the
+retrieval cell to inspect evidence. The optional image cell opens a cited page.
+The final prompt cell prepares generation input without making an API call.

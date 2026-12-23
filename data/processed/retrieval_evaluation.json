@@ -1,0 +1,149 @@
+{
+  "cases": [
+    {
+      "case": "What was Germany's xG against Côte d'Ivoire?",
+      "status": "PASS",
+      "detail": {
+        "mode": "keyword_search",
+        "evidence_count": 2
+      }
+    },
+    {
+      "case": "What was Ecuador's xG against Curaçao?",
+      "status": "PASS",
+      "detail": {
+        "mode": "keyword_search",
+        "evidence_count": 2
+      }
+    },
+    {
+      "case": "Who scored the most goals in Group E?",
+      "status": "PASS",
+      "detail": [
+        {
+          "player": "Deniz UNDAV",
+          "team": "Germany",
+          "shirt_number": 26,
+          "value": 3.0,
+          "unit": "count",
+          "metric": "goals",
+          "aggregation": "sum",
+          "matches": 3,
+          "sources": [
+            {
+              "source": "PMSR-M10-GER-V-CUW-V2.pdf",
+              "page": 43,
+              "match_id": 10,
+              "value": 1.0
+            },
+            {
+              "source": "PMSR-M33-GER-V-CIV.pdf",
+              "page": 42,
+              "match_id": 33,
+              "value": 2.0
+            },
+            {
+              "source": "PMSR-M56-ECU-V-GER.pdf",
+              "page": 44,
+              "match_id": 56,
+              "value": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "How many goals did Kai Havertz score in Group E?",
+      "status": "PASS",
+      "detail": [
+        {
+          "player": "Kai HAVERTZ",
+          "team": "Germany",
+          "shirt_number": 7,
+          "value": 2.0,
+          "unit": "count",
+          "metric": "goals",
+          "aggregation": "sum",
+          "matches": 3,
+          "sources": [
+            {
+              "source": "PMSR-M10-GER-V-CUW-V2.pdf",
+              "page": 43,
+              "match_id": 10,
+              "value": 2.0
+            },
+            {
+              "source": "PMSR-M33-GER-V-CIV.pdf",
+              "page": 42,
+              "match_id": 33,
+              "value": 0.0
+            },
+            {
+              "source": "PMSR-M56-ECU-V-GER.pdf",
+              "page": 44,
+              "match_id": 56,
+              "value": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "How many goals did Havertz score against Ivory Coast?",
+      "status": "PASS",
+      "detail": [
+        {
+          "player": "Kai HAVERTZ",
+          "team": "Germany",
+          "shirt_number": 7,
+          "value": 0.0,
+          "unit": "count",
+          "metric": "goals",
+          "aggregation": "sum",
+          "matches": 1,
+          "sources": [
+            {
+              "source": "PMSR-M33-GER-V-CIV.pdf",
+              "page": 42,
+              "match_id": 33,
+              "value": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "Distance SQL agrees with independent JSON aggregation",
+      "status": "PASS",
+      "detail": {
+        "players": [
+          "Gonzalo PLATA"
+        ],
+        "metres": 33353.4
+      }
+    },
+    {
+      "case": "Who scored most goals in Group F?",
+      "status": "PASS",
+      "detail": "insufficient_scope"
+    },
+    {
+      "case": "Which player ran the most distance in the World Cup 2026?",
+      "status": "PASS",
+      "detail": "insufficient_scope"
+    },
+    {
+      "case": "Previously unsupported chart pages are retrievable with image evidence",
+      "status": "PASS",
+      "detail": 10
+    },
+    {
+      "case": "Unmatched keywords do not create an answer",
+      "status": "PASS",
+      "detail": "No matching chunks"
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "scope": "Six Group E reports; retrieval and arithmetic, not LLM answer quality"
+}

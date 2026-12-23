@@ -43,4 +43,6 @@ models/**
 !data/raw/downloads.json
 !data/processed/*_extraction.json
 !data/processed/page_inventory.csv
+!data/processed/retrieval_chunks.jsonl
+!data/processed/retrieval_evaluation.json
 tmp/

@@ -1,4 +1,6 @@
 import csv
+import hashlib
+import json
 import re
 import unicodedata
 from collections.abc import Iterable
@@ -144,24 +146,36 @@ def classify_page(page_data: dict) -> tuple[str, str]:
 def write_page_inventory(pdf_paths: Iterable[str | Path], output_path: str | Path) -> Path:
     """Write all page families and current parser support to a CSV inventory."""
     paths = sorted(Path(path) for path in pdf_paths)
+    output_path = Path(output_path)
     if not paths:
         raise ValueError("No report PDFs supplied; inventory was not written.")
 
     rows = []
     for path in paths:
+        captures = {}
+        cache_path = output_path.parent / "page_assets" / path.stem / "capture.json"
+        if cache_path.is_file():
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+            if cache.get("source_sha256") == hashlib.sha256(path.read_bytes()).hexdigest():
+                captures = {page["page"]: page for page in cache.get("pages", [])}
         for page in read_pdf(path):
             page_type, support = classify_page(page)
+            captured = captures.get(page["page"], {})
             lines = [" ".join(line.split()) for line in page["text"].splitlines() if line.strip()]
             rows.append({
                 "source": page["source"], "page": page["page"],
                 "page_type": page_type, "support": support,
                 "preview": " | ".join(lines[:3])[:240],
+                "capture_status": captured.get("capture_status", "not_captured"),
+                "image_path": captured.get("image_path", ""),
+                "detected_tables": len(captured.get("detected_tables", [])),
+                "visual_interpretation_pending": support in {"not_implemented", "partial_parser_available"},
             })
 
-    output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", newline="", encoding="utf-8-sig") as stream:
-        writer = csv.DictWriter(stream, fieldnames=["source", "page", "page_type", "support", "preview"])
+        writer = csv.DictWriter(stream, fieldnames=["source", "page", "page_type", "support", "preview",
+                                                   "capture_status", "image_path", "detected_tables", "visual_interpretation_pending"])
         writer.writeheader()
         writer.writerows(rows)
     return output_path
