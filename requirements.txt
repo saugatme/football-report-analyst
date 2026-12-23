@@ -1,0 +1,5 @@
+# PDF extraction runtime
+PyMuPDF
+
+# Kernel for the shared notebooks
+ipykernel

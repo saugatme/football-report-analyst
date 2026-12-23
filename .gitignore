@@ -39,4 +39,8 @@ models/**
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/processed/.gitkeep
+!data/raw/*.pdf
+!data/raw/downloads.json
+!data/processed/*_extraction.json
+!data/processed/page_inventory.csv
 tmp/

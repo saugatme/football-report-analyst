@@ -1,0 +1,74 @@
+{
+  "PMSR-M09-CIV-V-ECU.pdf": {
+    "match_id": "9",
+    "team_a": "Côte d'Ivoire",
+    "team_b": "Ecuador",
+    "filename": "PMSR-M09-CIV-V-ECU.pdf",
+    "url": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M09-CIV-V-ECU.pdf",
+    "sha256": "da3653a93f68d5e463ecb65a318e5ae4d36e17717baf9f6d499aac4d57c4745b",
+    "pages": 52,
+    "bytes": 5769360,
+    "downloaded_at_utc": "2026-12-18T00:39:59.965830+00:00",
+    "verified_at_utc": "2026-12-18T00:40:25.014006+00:00"
+  },
+  "PMSR-M10-GER-V-CUW-V2.pdf": {
+    "match_id": "10",
+    "team_a": "Germany",
+    "team_b": "Curaçao",
+    "filename": "PMSR-M10-GER-V-CUW-V2.pdf",
+    "url": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M10-GER-V-CUW-V2.pdf",
+    "sha256": "f82717a0dd1373b12000c7bff2d033c1f96cbc9d6a57efaf18c682638201e792",
+    "pages": 53,
+    "bytes": 5614795,
+    "downloaded_at_utc": "2026-12-18T00:40:00.825312+00:00",
+    "verified_at_utc": "2026-12-18T00:40:25.431720+00:00"
+  },
+  "PMSR-M33-GER-V-CIV.pdf": {
+    "match_id": "33",
+    "team_a": "Germany",
+    "team_b": "Côte d'Ivoire",
+    "filename": "PMSR-M33-GER-V-CIV.pdf",
+    "url": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M33-GER-V-CIV.pdf",
+    "sha256": "dfc2161b71c4059064e3bbc4b33457f7d6ceb38886c3eee1f3613c66f3f3298e",
+    "pages": 52,
+    "bytes": 5785977,
+    "downloaded_at_utc": "2026-12-18T00:40:01.640777+00:00",
+    "verified_at_utc": "2026-12-18T00:40:25.858785+00:00"
+  },
+  "PMSR-M34-ECU-V-CUW.pdf": {
+    "match_id": "34",
+    "team_a": "Ecuador",
+    "team_b": "Curaçao",
+    "filename": "PMSR-M34-ECU-V-CUW.pdf",
+    "url": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M34-ECU-V-CUW.pdf",
+    "sha256": "d98135ddb7e008238d46584d563072fc80180bc686585371450cb79c335887c4",
+    "pages": 53,
+    "bytes": 5877040,
+    "downloaded_at_utc": "2026-12-18T00:40:02.544046+00:00",
+    "verified_at_utc": "2026-12-18T00:40:26.313264+00:00"
+  },
+  "PMSR-M55-CUW-V-CIV.pdf": {
+    "match_id": "55",
+    "team_a": "Curaçao",
+    "team_b": "Côte d'Ivoire",
+    "filename": "PMSR-M55-CUW-V-CIV.pdf",
+    "url": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M55-CUW-V-CIV.pdf",
+    "sha256": "7be3e6e3f07f0dc38152cfd08e5b8a9f5957a7198ac15edef898d659014416a0",
+    "pages": 52,
+    "bytes": 5712344,
+    "downloaded_at_utc": "2026-12-18T00:40:03.665783+00:00",
+    "verified_at_utc": "2026-12-18T00:40:26.694752+00:00"
+  },
+  "PMSR-M56-ECU-V-GER.pdf": {
+    "match_id": "56",
+    "team_a": "Ecuador",
+    "team_b": "Germany",
+    "filename": "PMSR-M56-ECU-V-GER.pdf",
+    "url": "https://www.fifatrainingcentre.com/media/native/tournaments/fifa-world-cup/2026/PMSR-M56-ECU-V-GER.pdf",
+    "sha256": "d2db5501ed8dc92a0bc059c1499b230ff652ab2badf44c89fa23057b7c2d0764",
+    "pages": 52,
+    "bytes": 5768926,
+    "downloaded_at_utc": "2026-12-18T00:40:04.625116+00:00",
+    "verified_at_utc": "2026-12-18T00:40:26.993643+00:00"
+  }
+}
