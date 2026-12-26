@@ -1,4 +1,9 @@
-"""Evaluate the local six-report corpus against known and independently summed facts."""
+"""Evaluate the local six-report corpus against known and independently summed facts.
+
+    python scripts/evaluate_retrieval.py                      # rule-based router (BM25 + SQL), default
+    python scripts/evaluate_retrieval.py --retriever hybrid   # standard-RAG retriever: bm25, dense or hybrid
+"""
+import argparse
 import json
 import math
 import sys
@@ -11,7 +16,47 @@ sys.path.insert(0, str(project / "src"))
 from football_report_analyst.search import retrieve_question, search
 
 
+# Standard-RAG retrieval cases: (question, predicate an answering chunk must satisfy).
+RAG_CASES = (
+    ("What was Germany's xG against Côte d'Ivoire?",
+     lambda c: c["metadata"].get("match_id") == 33 and c["metadata"].get("team") == "Germany" and c["data"].get("xg") == 2.47),
+    ("What was Ecuador's xG against Curaçao?",
+     lambda c: c["metadata"].get("match_id") == 34 and c["metadata"].get("team") == "Ecuador" and c["data"].get("xg") == 2.76),
+    ("What was Germany's low block percentage against Curaçao?",
+     lambda c: c["metadata"].get("match_id") == 10 and c["metadata"].get("team") == "Germany"
+     and c["metadata"].get("record_type") == "phase_records" and c["metadata"].get("phase") == "low_block"),
+    ("Show the passing network for Germany against Côte d'Ivoire",
+     lambda c: c["metadata"].get("match_id") == 33 and c["metadata"].get("page_type") == "passing_networks"),
+)
+
+
+def evaluate_rag_retriever(retriever: str, top_k: int = 5):
+    """Recall@k for the standard-RAG retrievers (no SQL); writes a separate, untracked report."""
+    from football_report_analyst.rag import retrieve
+    cases = []
+    for question, answers in RAG_CASES:
+        result = retrieve(project, question, retriever=retriever, top_k=top_k)
+        ranks = [rank for rank, chunk in enumerate(result["evidence"], 1) if answers(chunk)]
+        cases.append({"case": question, "status": "PASS" if ranks else "FAIL",
+                      "detail": {"first_answer_rank": ranks[0] if ranks else None, "filters": result["filters"]}})
+    report = {"retriever": retriever, "top_k": top_k, "cases": cases,
+              "passed": sum(c["status"] == "PASS" for c in cases), "total": len(cases),
+              "scope": "Recall@k of standard-RAG retrieval on six Group E reports; not LLM answer quality"}
+    output = project / "data/processed" / f"retrieval_evaluation_{retriever}.json"
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"{retriever} recall@{top_k}: {report['passed']}/{report['total']} passed. {output}")
+    for case in cases:
+        print(f"  {case['status']}  rank={case['detail']['first_answer_rank']}  {case['case']}")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--retriever", choices=("router", "bm25", "dense", "hybrid"), default="router")
+    parser.add_argument("--top-k", type=int, default=5)
+    args = parser.parse_args()
+    if args.retriever != "router":
+        evaluate_rag_retriever(args.retriever, args.top_k)
+        return
     processed = project / "data/processed"
     index = processed / "retrieval.sqlite3"
     cases = []

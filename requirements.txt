@@ -1,5 +1,8 @@
 # PDF extraction runtime
 PyMuPDF
 
+# Embedding vectors for dense retrieval (the LLM and embedding models run in Ollama, not pip)
+numpy
+
 # Kernel for the shared notebooks
 ipykernel

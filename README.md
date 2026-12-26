@@ -7,9 +7,11 @@ We aim to answer natural-language questions about FIFA World Cup 2026 post-match
 reports, with supporting statistics and citations to the original report pages.
 
 > **Status:** Full-page evidence capture, structured extraction, chunking, local
-> indexing, and retrieval are implemented for the six Group E reports. LLM answer
-> generation is not connected. Chart interpretation still requires visual review
-> where a custom semantic parser is unavailable.
+> indexing, and retrieval are implemented for the six Group E reports. Standard RAG
+> is connected: BM25, embedding, or hybrid retrieval feeds a local Llama 3.1 8B
+> (through Ollama) that answers with page citations. Answer-quality evaluation on
+> the agreed question set is the next step. Chart interpretation still requires
+> visual review where a custom semantic parser is unavailable.
 
 ## Extraction implemented so far
 
@@ -47,8 +49,20 @@ requiring visual verification.
 `search.py` builds SQLite FTS5/BM25 search and a typed numerical fact store.
 Supported player totals and rankings use SQL with contributing citations.
 An explicit English question router handles common lookups; other phrasing falls
-back to keyword search. This is lexical retrieval, not embedding-based semantic
-search. It prepares a grounded prompt without calling an LLM or paid API.
+back to keyword search. This router path prepares a grounded prompt without
+calling a model.
+
+## Standard RAG
+
+`embeddings.py` embeds every chunk with `nomic-embed-text` and searches them by
+cosine similarity. `rag.py` retrieves the top-k chunks with BM25, embeddings, or
+both merged by reciprocal rank fusion (`hybrid`, the default), filtered by any
+match, team, group, or player the question names. Llama 3.1 8B then answers from
+those chunks only and cites source pages. Both models run locally through Ollama;
+no API key or paid service is needed. Standard RAG deliberately does not use the
+SQL fact store, so numeric and cross-match questions depend on what retrieval
+finds. A no-retrieval mode asks the same model without context, as a baseline.
+Setup and commands are in [SETUP.md](SETUP.md#standard-rag-embeddings-and-answer-generation).
 
 ## The idea
 
@@ -58,20 +72,29 @@ across matches.
 
 ## Current workflow and next stage
 
-The original proposal also allows embeddings and agent routing. The implemented
-baseline uses local full-text retrieval and deterministic SQL calculations.
+There are two question paths. Standard RAG is the proposal's main pipeline. The
+rule-based router, with exact SQL calculations and no model, is kept for comparison.
+The proposal's optional agent (retrieval and SQL as LLM tools) and GraphRAG are
+not implemented.
 
 ```mermaid
 flowchart LR
     PDF[Match-report PDFs] --> EX[Text, tables, coordinates and page images]
     EX --> CH[Cited chunks and structured facts]
     CH --> IDX[(SQLite FTS5 and numerical facts)]
-    Q[Question] --> RT[Explicit question router]
-    RT --> IDX
-    IDX --> E[Retrieved or calculated evidence]
-    E --> P[Grounded prompt with citations]
-    P -.-> LLM[LLM generation: not connected]
+    CH --> EMB[(Chunk embeddings)]
+    Q[Question] --> F[Match/team/player filters]
+    F --> RET[BM25, dense or hybrid retrieval]
+    IDX --> RET
+    EMB --> RET
+    RET --> LLM[Llama 3.1 8B via Ollama]
+    LLM --> A[Answer with page citations]
+    Q -.-> RT[Rule-based router: no LLM]
+    RT -.-> IDX
 ```
+
+Next stage: score the no-retrieval baseline and the three retrievers on the agreed
+question set (answer accuracy, retrieval recall@k, citation correctness).
 
 ## Starter data
 
@@ -87,9 +110,10 @@ inventory are versioned with the code. The original project proposal stays local
 ## Evaluation idea
 
 The proposal suggests around 30 manually verified questions covering fact lookups,
-calculations, and cross-match comparisons. We intend to compare answers with and
-without retrieval, checking accuracy, retrieval recall, and citation correctness.
-Agentic RAG and GraphRAG remain optional extensions.
+calculations, and cross-match comparisons. Both sides of the comparison now run:
+answers with retrieval (`--answer`) and without it (`--answer ... --no-retrieval`).
+The scoring of accuracy, retrieval recall, and citation correctness on the agreed
+questions is not built yet. Agentic RAG and GraphRAG remain optional extensions.
 
 ## Repository
 
@@ -102,12 +126,20 @@ src/football_report_analyst/extraction/
 src/football_report_analyst/retrieval.py
                    Chunk generation
 src/football_report_analyst/search.py
-                   SQLite index, retrieval, SQL rankings, and prompt assembly
+                   SQLite index, BM25 retrieval, SQL rankings, and the router
+src/football_report_analyst/embeddings.py
+                   Chunk embeddings and dense (cosine-similarity) retrieval
+src/football_report_analyst/rag.py
+                   Standard RAG: BM25/dense/hybrid retrieval and LLM answers
+src/football_report_analyst/ollama_client.py
+                   Local Ollama client and its environment-variable settings
 src/football_report_analyst/workflow.py
                    Complete batch orchestration
 scripts/run_pipeline.py
                    Portable command-line entry point
-tests/             Fixture-based parser and validation tests
+scripts/evaluate_retrieval.py
+                   Router checks and retrieval recall per retriever
+tests/             Fixture-based parser, validation, retrieval, and RAG tests
 notebook/          Learning, development, and extraction-runner notebooks
 data/sources.csv   Links to the six reports
 data/raw/          Report PDFs and download manifest

@@ -4,8 +4,9 @@
 
 The local workflow captures every page of the six PDFs, extracts known structured
 tables, prepares cited chunks, builds a SQLite index, retrieves evidence, and
-computes supported player totals/rankings. It assembles a prompt for generation.
-It does not call an LLM or an embedding API.
+computes supported player totals/rankings. Standard RAG embeds the chunks, retrieves
+with BM25, embeddings, or both, and has a local Llama 3.1 8B answer with citations
+(see "Standard RAG" below). Both models run locally through Ollama; no external API is called.
 
 Run `python scripts/run_pipeline.py --build` or the build cell in
 `notebook/04_retrieval.ipynb`. Captured page assets are cached by PDF checksum.
@@ -62,7 +63,8 @@ The JSONL corpus is `data/processed/retrieval_chunks.jsonl`.
 The index is rebuilt into a temporary database and replaced only after success.
 Query values are bound parameters. Rebuilding does not append duplicate rows.
 BM25 is lexical retrieval; it is not neural semantic search, and its scores are
-not confidence probabilities.
+not confidence probabilities. Embedding (dense) retrieval is described under
+"Standard RAG" below.
 
 ## Retrieving evidence
 
@@ -91,11 +93,11 @@ units are preserved; a generator must explain any requested unit conversion.
 The current corpus is six Group E matches, not all World Cup matches. A request
 for a tournament-wide leader is rejected when that scope is not covered.
 
-## Generation handoff
+## Router generation handoff
 
-The retrieval result includes evidence, applied filters, corpus scope, and a
-grounded prompt. A later generation component can send that prompt to a local
-model or a separately configured API.
+The router's retrieval result includes evidence, applied filters, corpus scope,
+and a grounded prompt. Nothing in the router path sends that prompt to a model;
+standard RAG (next section) uses its own prompt and generation step.
 
 `prepare_generation_input(retrieved, processed)` also prepares deduplicated,
 cited PNG image data URLs when raw evidence requires visual verification. It
@@ -107,6 +109,41 @@ the full image data URLs; inspect image counts or use the notebook image cell.
 The prompt requires source/page citations, scope qualification, and abstention
 when evidence is insufficient. Raw chart evidence must be visually checked before
 claiming a numeric relationship that has not been semantically extracted.
+
+## Standard RAG
+
+`embeddings.py` embeds each chunk's text with `nomic-embed-text`, using its
+`search_document:` and `search_query:` task prefixes. The vectors are stored
+normalized in `data/processed/embeddings.npy`. `embeddings_meta.json` records the
+chunk order, the model, and a SHA-256 fingerprint of `retrieval_chunks.jsonl`.
+Loading refuses outdated vectors (changed corpus or a different model) instead of
+returning wrong matches. Search is an exact cosine-similarity scan, which at under
+2,000 chunks takes milliseconds, so there is no vector database.
+
+`rag.py` reuses the router's name detection (`detect_filters`) to turn match, team,
+group, and player names into the same filters for every retriever:
+
+- `bm25`: FTS5 keyword ranking.
+- `dense`: cosine similarity over the filtered chunks.
+- `hybrid` (default): the top 20 of each, merged by reciprocal rank fusion
+  (score = sum of 1/(60 + rank)), with ties broken by chunk ID.
+
+The top-k chunks (default 5) go to Llama 3.1 8B with a system prompt: answer only
+from the evidence, state the answer first, cite source file and page, show numbers
+used in comparisons, and say "I don't know" when the evidence is insufficient.
+Generation uses temperature 0 and a fixed seed. Chunks that need visual
+verification are sent as text with a warning, because the model cannot read the
+page images. The output includes the retrieved chunks and pages, token counts,
+timing, and a flag when the prompt may exceed the context window.
+
+Standard RAG has no SQL path, by design: numeric and cross-match questions depend
+on whether the needed rows are among the retrieved chunks. `answer_without_retrieval`
+asks the same model without context, as the proposal's baseline.
+
+Observed so far (four retrieval checks, too few to conclude much): BM25 found
+4/4 answers in the top 5, hybrid 3/4, dense 2/4. Dense missed both xG lookups,
+probably because every chunk repeats the same match header, which makes chunks
+from one match look alike to the embedding model.
 
 ## Notebook workflow
 

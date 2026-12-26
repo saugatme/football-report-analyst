@@ -12,14 +12,15 @@ The current local pipeline is:
 Six report PDFs
   -> extracted statistics + full-page text/layout/images
   -> cited text chunks
-  -> SQLite keyword index + numerical fact store
-  -> retrieved evidence or calculated statistics
-  -> a grounded prompt, optionally with page images
+  -> SQLite keyword index + numerical fact store + chunk embeddings
+  -> retrieved chunks (BM25, embeddings, or both)
+  -> an answer from a local LLM, with page citations
 ```
 
-**The last step currently prepares model input. It does not call an LLM.**
-You do not need an API key to build, search, calculate rankings, or run the tests.
-Embeddings and neural semantic search are not used in this baseline.
+**Standard RAG answers questions with Llama 3.1 8B, running locally through Ollama.**
+No API key is needed. Building, searching, SQL rankings, and the tests work without
+Ollama; only embeddings and answers need it (setup in section 4b). The older rule-based
+router (`--query`) still prepares evidence and a prompt without calling a model.
 
 There are two important kinds of extraction:
 
@@ -39,7 +40,7 @@ not the same as automatically understanding all of its plotted relationships.
 ### New checkout
 
 ```bash
-git clone --branch feature/pdf-extraction --single-branch https://github.com/saugatme/football-report-analyst.git
+git clone --branch dimitris --single-branch https://github.com/saugatme/football-report-analyst.git
 cd football-report-analyst
 ```
 
@@ -49,7 +50,7 @@ Open a terminal at the repository root, with your existing work saved, then:
 
 ```bash
 git fetch origin
-git switch feature/pdf-extraction
+git switch dimitris
 git pull --ff-only
 ```
 
@@ -84,9 +85,10 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-`PyMuPDF` reads/renders the PDFs and detects native tables. `ipykernel` provides
-the notebook kernel. SQLite is included with Python; its FTS5 extension must be
-available for full-text search. It is available in the tested environment.
+`PyMuPDF` reads/renders the PDFs and detects native tables. `numpy` stores and
+compares the chunk embeddings. `ipykernel` provides the notebook kernel. SQLite
+is included with Python; its FTS5 extension must be available for full-text
+search. It is available in the tested environment.
 
 The explicit `.venv` commands below avoid accidentally using another Python
 installation. In VS Code, select this same `.venv` as the notebook's kernel.
@@ -144,6 +146,70 @@ For a first run, **Run All** follows this order. Historical notebooks retain
 experiments and prototype file-writing cells; use `04_retrieval.ipynb` as the
 current entry point. `03_extraction.ipynb` is useful for inspecting extraction.
 
+## 4b. Set up standard RAG (local LLM)
+
+This step is needed only for LLM answers (`--answer`). Steps 4 and 5 and the tests
+work without it. Standard RAG currently runs from the terminal or from Python;
+the notebooks do not have RAG cells yet.
+
+**Before you start:** the two models are about 5 GB to download. Llama 3.1 8B
+needs roughly 6 GB of free memory; on a GPU with less, it runs partly on the CPU
+(about 20 seconds per answer on a 4 GB GPU). On a small laptop, you can use the
+smaller `llama3.2:3b` instead (see the last step below).
+
+1. Install [Ollama](https://ollama.com) and make sure it is running: open the
+   Ollama app, or run `ollama serve` in a separate terminal.
+
+2. Download the embedding model and the LLM:
+
+   ```bash
+   ollama pull nomic-embed-text
+   ollama pull llama3.1:8b
+   ```
+
+3. Embed the chunks (after step 4). This takes several minutes. Redo it whenever
+   `retrieval_chunks.jsonl` changes; the code tells you if the embeddings are outdated.
+
+   Windows PowerShell:
+
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/run_pipeline.py --build-embeddings
+   ```
+
+   macOS or Linux:
+
+   ```bash
+   .venv/bin/python scripts/run_pipeline.py --build-embeddings
+   ```
+
+4. Ask a first question.
+
+   Windows PowerShell (the first line stops team names printing garbled):
+
+   ```powershell
+   $env:PYTHONIOENCODING = "utf-8"
+   .\.venv\Scripts\python.exe scripts/run_pipeline.py --answer "What was Germany's xG against Côte d'Ivoire?"
+   ```
+
+   macOS or Linux:
+
+   ```bash
+   .venv/bin/python scripts/run_pipeline.py --answer "What was Germany's xG against Côte d'Ivoire?"
+   ```
+
+   **Expected:** the `answer` field says Germany's xG was **2.47** and cites
+   `PMSR-M33-GER-V-CIV.pdf`, page 3. The wording can differ because the text is
+   generated, but the number and page should match. `evidence` lists the 5
+   retrieved chunks; `generation` shows the model and the time taken.
+
+5. Optional: to use the smaller model, run `ollama pull llama3.2:3b`, then set the
+   variable before asking questions: `$env:FRA_LLM_MODEL = "llama3.2:3b"` on
+   Windows, or `export FRA_LLM_MODEL=llama3.2:3b` on macOS/Linux. Answers from
+   the smaller model will be less reliable, so note which model you used when
+   comparing results.
+
+Section 6F explains what happens inside, and section 9 how to check retrieval.
+
 ## 5. Ask a question
 
 In the notebook, edit the `question` string and rerun the **whole question cell**:
@@ -175,6 +241,9 @@ Useful examples:
 The question router supports explicit common patterns. Unrecognised wording
 falls back to keyword search; it is not an unrestricted natural-language SQL
 engine. Always inspect the mode, evidence, and scope.
+
+To get a written answer from the local LLM instead, use `--answer "..."` in place
+of `--query "..."`. That needs the setup in section 4b first.
 
 ## 6. What is happening inside?
 
@@ -249,9 +318,33 @@ Inspect `ready_for_generation`, `requires_vision_model`, and
 `unavailable_visual_evidence`. Do not print full image data URLs. Missing required
 images or an image-limit overflow block readiness.
 
-An LLM-generation component is still a separate integration task. The prompt
-requires citations, respects the indexed scope, and instructs the model to
-abstain when evidence is insufficient. Raw chart relationships must not be guessed.
+This handoff belongs to the router path. Standard RAG (section F) builds its own
+text-only prompt and does not send page images: Llama 3.1 8B cannot read them.
+
+### F. Standard RAG: retrieval plus a local LLM
+
+Setup is in section 4b. Embeddings are built once: `embeddings.py` turns each
+chunk's text into a vector with `nomic-embed-text` and saves them, together with a
+fingerprint of the chunk file so outdated vectors are detected.
+
+What happens for each question:
+
+1. The team, match, group, or player names in the question become filters,
+   the same ones the router uses.
+2. The top 5 chunks are retrieved with `--retriever bm25` (keywords), `dense`
+   (embedding similarity), or `hybrid` (both, merged; the default).
+3. The chunks and question go to Llama 3.1 8B, which is told to answer only from
+   them, cite source pages, and say "I don't know" when they are not enough.
+
+Standard RAG does not use SQL. A question like "who ran the furthest" is answered
+only from the 5 retrieved chunks, so it can be wrong when the leader's row is not
+among them. That limitation is part of what the evaluation should measure.
+`--no-retrieval` asks the same model with no context, as the baseline.
+
+Other options: `--top-k 8` passes more chunks, and `--show-prompt` prints exactly
+what the model received, which is the first thing to check when an answer is wrong.
+Settings such as the Ollama address and model names are environment variables,
+listed in [SETUP.md](SETUP.md#standard-rag-embeddings-and-answer-generation).
 
 ## 7. Files and variables you will see
 
@@ -264,12 +357,15 @@ abstain when evidence is insufficient. Raw chart relationships must not be guess
 | `data/processed/page_assets/` | Regenerated page images and capture cache |
 | `data/processed/retrieval_chunks.jsonl` | One JSON object per chunk |
 | `data/processed/retrieval.sqlite3` | Local search index and numerical fact store |
+| `data/processed/embeddings.npy`, `embeddings_meta.json` | Chunk embeddings and the model/corpus they were built from |
+| `data/processed/retrieval_evaluation_<retriever>.json` | Local recall results for `bm25`, `dense`, or `hybrid` |
 | `data/processed/retrieval_build.json` | Local build summary, including machine-specific paths |
 | `data/processed/retrieval_evaluation.json` | Current real-corpus evaluation results |
 
 Original data, extraction snapshots, chunk corpus, evaluation results, code, tests,
-and notebooks are versioned. Page-image caches, SQLite files, local build summaries,
-environments, and scratch files are regenerated locally and excluded from Git.
+and notebooks are versioned. Page-image caches, SQLite files, embeddings, local
+build summaries, per-retriever results, environments, and scratch files are
+regenerated locally and excluded from Git.
 
 | Notebook variable | What it contains |
 |---|---|
@@ -286,6 +382,7 @@ environments, and scratch files are regenerated locally and excluded from Git.
 | PDFs or extraction/chunk/index code | The build cell, then the question cell |
 | Kernel restarted | Setup, build, and question cells in order |
 | You want to inspect a different report in notebook 03 | Its extraction cell, then inspection cells |
+| A build changed `retrieval_chunks.jsonl` (for RAG) | `--build-embeddings` in the terminal, before the next `--answer` |
 
 `%autoreload 2` refreshes edited modules before a notebook code cell runs. It does
 not rerun an earlier cell, rebuild an index, or update an old `result` dictionary.
@@ -307,10 +404,28 @@ PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/evaluate_retrieval.py
 ```
 
-The current suite has 86 tests. The real-corpus evaluation checks 10 cases,
+The current suite has 101 tests. The RAG tests replace Ollama with fakes, so the
+suite runs without it. The real-corpus evaluation checks 10 cases for the router,
 including xG lookups, scorer totals, distance rankings independently calculated
 from the source JSON, citation/image availability, and unsupported-scope handling.
-Expected current result: **86 tests pass and 10/10 evaluation cases pass**.
+Expected current result: **101 tests pass and 10/10 evaluation cases pass**.
+
+After the section 4b setup, you can also check the standard-RAG retrievers. Each
+run tests whether 4 known answers are among the top 5 retrieved chunks:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_retrieval.py --retriever bm25
+.\.venv\Scripts\python.exe scripts/evaluate_retrieval.py --retriever dense
+.\.venv\Scripts\python.exe scripts/evaluate_retrieval.py --retriever hybrid
+```
+
+On macOS/Linux, use `.venv/bin/python` in place of the Windows executable.
+
+Expected current results: **bm25 4/4, dense 2/4, hybrid 3/4**. Dense and hybrid
+miss xG lookups; this is a known weakness to study in the evaluation, not a setup
+problem. If your numbers differ, check that you used `nomic-embed-text` and rebuilt
+the embeddings after the last `--build`. Unlike the router check, these runs only
+report the results; a failed case does not stop the script with an error.
 
 These are extraction/retrieval checks, not an evaluation of LLM answer quality.
 
@@ -328,6 +443,12 @@ These are extraction/retrieval checks, not an evaluation of LLM answer quality.
   that includes it, then recreate the environment.
 - **No matching evidence:** inspect corpus scope and supported question patterns.
   Empty results are preferable to an unsupported answer.
+- **`Cannot reach Ollama`:** start the Ollama app or run `ollama serve`.
+- **`model ... is not downloaded`:** run the `ollama pull ...` command it shows.
+- **`chunk corpus changed after the embeddings were built`:** run
+  `--build-embeddings` again; this is expected after every `--build` that changes chunks.
+- **Garbled team names in the terminal (Windows):** run
+  `$env:PYTHONIOENCODING = "utf-8"` first.
 
 For deeper implementation notes, see [docs/EXTRACTION_AND_RETRIEVAL.md](docs/EXTRACTION_AND_RETRIEVAL.md).
 For the API reference and individual extraction example, see [SETUP.md](SETUP.md).

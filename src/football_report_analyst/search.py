@@ -145,6 +145,24 @@ def index_scope(index_path) -> dict:
             "limitation": "Answers are limited to indexed reports; this is not the whole World Cup."}
 
 
+def chunk_filter_sql(*, match_id=None, team=None, group=None, player=None, record_type=None):
+    """Bound WHERE conditions over the `chunks` table (alias c), shared by every retriever."""
+    where, arguments = [], []
+    for column, value in (("match_id", match_id), ("group_name", group), ("player", player), ("record_type", record_type)):
+        if value is not None:
+            where.append(f"c.{column} = ? COLLATE NOCASE")
+            arguments.append(value)
+    if team is not None:
+        where.append("(c.team = ? COLLATE NOCASE OR (c.team IS NULL AND c.match_id IN (SELECT match_id FROM matches WHERE left_team=? COLLATE NOCASE OR right_team=? COLLATE NOCASE)))")
+        arguments.extend((team, team, team))
+    return where, arguments
+
+
+def chunk_from_row(row, score) -> dict:
+    return {"chunk_id": row["chunk_id"], "text": row["text"], "metadata": json.loads(row["metadata"]),
+            "data": json.loads(row["data"]), "units": json.loads(row["units"]), "score": score}
+
+
 def search(index_path, query: str, top_k: int = 5, *, match_id=None, team=None,
            group=None, player=None, record_type=None) -> list[dict]:
     """BM25 keyword search with bound filters; scores are not probabilities."""
@@ -154,23 +172,16 @@ def search(index_path, query: str, top_k: int = 5, *, match_id=None, team=None,
     if not terms:
         return []
     expression = " OR ".join('"' + word + '"' for word in terms)
-    where, arguments = ["evidence_fts MATCH ?"], [expression]
-    for column, value in (("match_id", match_id), ("group_name", group), ("player", player), ("record_type", record_type)):
-        if value is not None:
-            where.append(f"c.{column} = ? COLLATE NOCASE")
-            arguments.append(value)
-    if team is not None:
-        where.append("(c.team = ? COLLATE NOCASE OR (c.team IS NULL AND c.match_id IN (SELECT match_id FROM matches WHERE left_team=? COLLATE NOCASE OR right_team=? COLLATE NOCASE)))")
-        arguments.extend((team, team, team))
+    filters, filter_arguments = chunk_filter_sql(match_id=match_id, team=team, group=group,
+                                                 player=player, record_type=record_type)
+    where, arguments = ["evidence_fts MATCH ?", *filters], [expression, *filter_arguments]
     sql = """SELECT c.*,bm25(evidence_fts,1.0,2.0,3.0,0.2) AS rank
              FROM evidence_fts JOIN chunks c ON c.rowid=evidence_fts.rowid WHERE """
     sql += " AND ".join(where) + " ORDER BY rank,c.chunk_id LIMIT ?"
     arguments.append(top_k)
     with _connect(index_path) as connection:
         rows = connection.execute(sql, arguments).fetchall()
-    return [{"chunk_id": row["chunk_id"], "text": row["text"], "metadata": json.loads(row["metadata"]),
-             "data": json.loads(row["data"]), "units": json.loads(row["units"]), "score": -row["rank"]}
-            for row in rows]
+    return [chunk_from_row(row, -row["rank"]) for row in rows]
 
 
 def rank_players(index_path, metric: str, *, aggregation="sum", group=None,
@@ -258,8 +269,12 @@ def prepare_generation_input(retrieved: dict, evidence_dir: str | Path, max_imag
             "scope": retrieved["scope"]}
 
 
-def retrieve_question(index_path, question: str, top_k=5) -> dict:
-    """Small explicit English router; unsupported phrasing falls back to keyword search."""
+def detect_filters(index_path, question: str) -> dict:
+    """Find the group, match, team and player a question names, using the indexed names.
+
+    Returns the index scope, the normalized question, and the filters (each None when the
+    question does not name one unambiguously).
+    """
     scope = index_scope(index_path)
     normalized = _normalize(question)
     group_match = re.search(r"\bgroup\s+([a-z])\b", normalized)
@@ -297,6 +312,15 @@ def retrieve_question(index_path, question: str, top_k=5) -> dict:
                 if len(paired) == 1:
                     match_id = paired[0]["match_id"]
             team = player_team
+    return {"scope": scope, "normalized": normalized,
+            "filters": {"match_id": match_id, "team": team, "group": group, "player": player}}
+
+
+def retrieve_question(index_path, question: str, top_k=5) -> dict:
+    """Small explicit English router; unsupported phrasing falls back to keyword search."""
+    detected = detect_filters(index_path, question)
+    scope, normalized = detected["scope"], detected["normalized"]
+    match_id, team, group, player = (detected["filters"][key] for key in ("match_id", "team", "group", "player"))
     insufficient = (group is not None and group not in scope["groups"]) or (
         ("world cup" in normalized or "tournament" in normalized) and group is None and match_id is None
     )
