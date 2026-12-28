@@ -20,14 +20,14 @@ def create_database(db_path, with_sample=False):
         db_path.unlink()  # start from an empty database every time
 
     con = duckdb.connect(str(db_path))
-    con.execute((DB_DIR / "schema.sql").read_text())
+    con.execute((DB_DIR / "schema.sql").read_text(encoding="utf-8"))
     if with_sample:
-        con.execute((DB_DIR / "sample_data.sql").read_text())
+        con.execute((DB_DIR / "sample_data.sql").read_text(encoding="utf-8"))
     con.close()
-    print(f"Created {db_path}")
 
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--sample"]
     path = args[0] if args else "football.duckdb"
     create_database(path, with_sample="--sample" in sys.argv)
+    print(f"Created {path}")

@@ -16,6 +16,7 @@ Example:
     print(result["columns"], result["rows"])
 """
 
+import json
 import re
 import threading
 
@@ -91,10 +92,35 @@ class SafeSQL:
                 raise UnsafeQueryError(f"Blocked word in query: {word}")
 
         # 3. only allowed tables (also catches FROM 'some_file.csv')
-        tables = duckdb.get_table_names(sql)
-        bad = {t.strip('"').lower() for t in tables} - ALLOWED_TABLES
+        bad = self._table_names(sql) - ALLOWED_TABLES
         if bad:
             raise UnsafeQueryError(f"Table(s) not allowed: {', '.join(sorted(bad))}")
+
+    def _table_names(self, sql):
+        """Tables the query reads, taken from DuckDB's own parse tree.
+
+        duckdb.get_table_names() is not used because it fails on JOIN ... USING.
+        """
+        tree = json.loads(self.con.execute("SELECT json_serialize_sql(?)", [sql]).fetchone()[0])
+        if tree["error"]:
+            raise UnsafeQueryError(f"SQL cannot be checked: {tree.get('error_message')}")
+
+        tables, ctes = set(), set()
+        todo = [tree["statements"]]
+        while todo:
+            node = todo.pop()
+            if isinstance(node, list):
+                todo.extend(node)
+            elif isinstance(node, dict):
+                if node.get("type") == "BASE_TABLE":
+                    parts = [node.get("catalog_name"), node.get("schema_name"), node["table_name"]]
+                    tables.add(".".join(p for p in parts if p).lower())
+                if "cte_map" in node:
+                    ctes.update(entry["key"].lower() for entry in node["cte_map"]["map"])
+                todo.extend(node.values())
+        # Names defined by WITH are not tables. Only plain names count, so a
+        # file path can never pass as one.
+        return tables - {c for c in ctes if re.fullmatch(r"[a-z_][a-z0-9_]*", c)}
 
     def run(self, sql):
         """Check and run the query. Returns columns, rows and a truncated flag.
