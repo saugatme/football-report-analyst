@@ -192,6 +192,66 @@ python scripts/evaluate_retrieval.py --retriever hybrid   # or bm25, dense; defa
 On a 4 GB GPU, Llama 3.1 8B runs partly on the CPU: expect roughly 20 seconds per
 answer once the model is loaded, and longer for the first question.
 
+## Evaluation
+
+The group's 11 agreed questions are in `data/eval/questions.json`, each with its
+expected answer (checked against the PDFs), a category (single fact, within one
+match, across matches, out of scope) and the pages that hold the answer.
+
+Run them through the setups and score the answers (needs the standard-RAG setup above):
+
+```bash
+python scripts/run_evaluation.py --run-id local-k5                    # 11 questions x 4 setups
+python scripts/run_evaluation.py --ids easy-1,hard-4 --setups hybrid   # quick check
+python scripts/run_evaluation.py --run-id local-k5 --top-k 5 10        # add top-k 10 to a run
+python scripts/run_evaluation.py --run-id local-k5 --rescore           # rescore, no LLM calls
+```
+
+Set `FRA_MACHINE_LABEL` (for example `laptop-gtx1650` or `colab-t4`) to record where
+a run was made. A run continues where it stopped if you rerun it with the same
+`--run-id`, and refuses to mix answers from different models in one run.
+
+To run the evaluation on a Colab GPU, open `notebook/05_colab_evaluation.ipynb` in
+Colab (T4 runtime) and run its cells in order. It clones the `dimitris` branch, installs
+Ollama and the models, rebuilds the index and embeddings, runs top-k 5, 10 and 20 with a
+16,384-token context, and gives you a zip of the run folders to copy into
+`data/eval/runs/` locally for review and `--rescore`.
+
+Each run folder `data/eval/runs/<run-id>/` holds:
+
+| File | Contents | In git |
+|---|---|---|
+| `answers.jsonl` | Every raw answer with its retrieved chunks | No |
+| `review.md` | Answers laid out for checking by hand | No |
+| `overrides.json` | Manual outcome changes, with reasons | Yes |
+| `config.json`, `summary.json`, `summary.md` | Settings and scores | Yes |
+
+Scoring rules (in `evaluation.py`):
+
+- **Outcome:** `correct` when every expected item appears (numbers within a
+  tolerance, names ignoring case and accents, every name in a tie); `partial` when
+  some do; `abstained` when the model says it cannot answer, even if expected names
+  appear in its reasoning; otherwise `wrong`. For the out-of-scope question,
+  abstaining is correct.
+- **Recall (any / all):** whether any / every evidence fact was among the retrieved
+  chunks. Facts about one player count only if that player's chunk was retrieved.
+- **Citation supported:** a page the answer cites holds an answer fact. This checks
+  the page, not whether the value was read correctly.
+- **Citation grounded:** every cited page was actually retrieved (none invented).
+
+Automatic matching has blind spots, noted per question in `questions.json`: an
+answer that names both teams always "mentions" the winner, and a lone "1" is easy
+to match by accident. Read `review.md` (flagged answers first). To correct an
+outcome, add it to `overrides.json` and rescore:
+
+```json
+{"easy-1|hybrid|k5": {"outcome": "wrong", "reason": "says Côte d'Ivoire won"}}
+```
+
+`summary.md` shows both automatic and final outcomes. With 11 questions (3–4 per
+category), differences between setups show direction only; they are not
+statistically significant.
+
 ## Tests
 
 On Windows PowerShell:

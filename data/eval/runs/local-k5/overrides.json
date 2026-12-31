@@ -1,0 +1,14 @@
+{
+  "hard-1|bm25|k5": {
+    "outcome": "partial",
+    "reason": "Concludes 'Germany won the most matches, with 2 wins'; misses the Côte d'Ivoire tie (named only in its match list) and says Ecuador won the 0-0 match 34."
+  },
+  "hard-1|dense|k5": {
+    "outcome": "wrong",
+    "reason": "Concludes 'Ecuador won the most matches'; Germany is matched only from the label 'Ecuador vs Germany'."
+  },
+  "hard-2|dense|k5": {
+    "outcome": "wrong",
+    "reason": "Concludes Curaçao scored 3 goals (1 + 0 + 2, reading attempts as goals); the matched '1' is from its working."
+  }
+}

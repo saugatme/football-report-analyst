@@ -134,6 +134,110 @@ def _page_chunks(document, window=350, overlap=40):
     return chunks
 
 
+def _result_sentence(match: dict) -> str:
+    """State the result in words; the cover only prints the two scores."""
+    left, right = match["left_team"], match["right_team"]
+    left_score, right_score = match["left_score"], match["right_score"]
+    if left_score > right_score:
+        return f"Result: {left} won {left_score}-{right_score} against {right}; winner: {left}."
+    if right_score > left_score:
+        return f"Result: {right} won {right_score}-{left_score} against {left}; winner: {right}."
+    return f"Result: {left} and {right} drew {left_score}-{right_score}; neither team won."
+
+
+# Tables stored whole, in addition to one chunk per row: a question such as "who ran the
+# most?" needs every row of a table, which separate row chunks rarely all reach the model.
+PLAYER_TABLES = ("records", "physical_records", "offer_records", "defensive_records")
+
+
+def _table_page(rows: list[dict], name: str) -> int:
+    pages = {row["page"] for row in rows}
+    if len(pages) != 1:
+        raise ValueError(f"{name}: one table spans several pages.")
+    return pages.pop()
+
+
+def _column(document, section, rows, field):
+    units = _record_units(document, section, rows[0])
+    label = _LABELS.get(field, field.replace("_", " ").capitalize())
+    unit = units.get(field)
+    return f"{label} ({unit})" if unit in {"%", "m", "km/h"} else label
+
+
+def _table_chunks(document: dict, match_title: str, page_images: dict) -> list[dict]:
+    """One chunk per printed table, holding all its rows. Rows keep their printed order;
+    nothing is sorted or totalled, so the model still has to read and compare the values."""
+    match = document["match_metadata"]
+    source = document["source"]
+    teams = [match["left_team"], match["right_team"]]
+    chunks = []
+
+    def add(section, team, page, title, header, lines, players):
+        metadata = {
+            "record_type": "table", "table_type": section, "source": source, "page": page,
+            "match_id": match["match_id"], "match_date": match["date"], "group": match["group"],
+            "stage": match["stage"], "left_team": match["left_team"], "right_team": match["right_team"],
+            "evidence_kind": "structured_table", "requires_visual_verification": False, "players": players,
+        }
+        if team is not None:
+            metadata["team"] = team
+            metadata["opponent"] = teams[1] if team == teams[0] else teams[0]
+        if page in page_images:
+            metadata["image_path"] = page_images[page]
+        text = "\n".join([match_title, f"Full table: {title}.", header, *lines, f"Source: {source}, page {page}."])
+        chunk_id = json.dumps([source, "table", section, team], ensure_ascii=False, separators=(",", ":"))
+        # No units: the SQL fact store must not count these values a second time.
+        chunks.append({"chunk_id": chunk_id, "text": text, "metadata": metadata, "units": {},
+                       "data": {"header": header, "rows": lines, "source": source, "page": page}})
+
+    for section in PLAYER_TABLES:
+        for team in teams:
+            rows = [row for row in document[section] if row.get("team") == team]
+            if not rows:
+                continue
+            fields = [field for field, value in rows[0].items()
+                      if field not in _IDENTITY_FIELDS and isinstance(value, (int, float)) and not isinstance(value, bool)]
+            header = "Player (shirt) | " + " | ".join(_column(document, section, rows, field) for field in fields)
+            lines = [f"{row['player']} ({row['shirt_number']}) | " + " | ".join(_display(row[field]) for field in fields)
+                     for row in rows]
+            add(section, team, _table_page(rows, section), f"{RECORD_SECTIONS[section]}, {team}, all players",
+                header, lines, [row["player"] for row in rows])
+
+    for team in teams:
+        rows = [row for row in document["lineup_records"] if row.get("team") == team]
+        if rows:
+            lines = [f"{row['player']} ({row['shirt_number']}) | {row['position']} | {row['lineup_status']}"
+                     for row in rows]
+            add("lineup_records", team, _table_page(rows, "lineup_records"), f"Team lineup, {team}",
+                "Player (shirt) | Position (GK goalkeeper, DF defender, MF midfielder, FW forward) | Status",
+                lines, [row["player"] for row in rows])
+
+    summary = {row["team"]: row for row in document["team_summary_records"]}
+    if set(summary) == set(teams):
+        first = summary[teams[0]]
+        fields = [field for field, value in first.items()
+                  if field not in _IDENTITY_FIELDS and isinstance(value, (int, float)) and not isinstance(value, bool)]
+        lines = [f"{_column(document, 'team_summary_records', [first], field)} | "
+                 f"{_display(summary[teams[0]][field])} | {_display(summary[teams[1]][field])}" for field in fields]
+        contest = document.get("possession_in_contest")
+        if contest:
+            lines.append(f"In-contest possession (not assigned to either team): {_display(contest['value'])}%")
+        add("team_summary_records", None, _table_page(list(summary.values()), "team_summary_records"),
+            f"Team statistics, {teams[0]} vs {teams[1]}", f"Statistic | {teams[0]} | {teams[1]}", lines, [])
+
+    phases = {}
+    for row in document["phase_records"]:
+        phases.setdefault((row["possession_state"], row["label"]), {})[row["team"]] = row["value"]
+    if phases:
+        lines = [f"{state.replace('_', ' ').capitalize()}: {label} (%) | "
+                 f"{_display(values[teams[0]]) if teams[0] in values else '-'} | "
+                 f"{_display(values[teams[1]]) if teams[1] in values else '-'}"
+                 for (state, label), values in phases.items()]
+        add("phase_records", None, _table_page(document["phase_records"], "phase_records"),
+            f"Phases of play, {teams[0]} vs {teams[1]}", f"Phase | {teams[0]} | {teams[1]}", lines, [])
+    return chunks
+
+
 def chunk_document(document: dict) -> list[dict]:
     """Use each coherent record as one chunk, preserving raw facts and citation."""
     match = document["match_metadata"]
@@ -214,14 +318,16 @@ def chunk_document(document: dict) -> list[dict]:
                         displayed = _display(value)
                     unit = units.get(field)
                     lines.append(f"{label}: {displayed}{(' ' + unit) if unit else ''}.")
+            if section == "match_metadata":
+                lines.append(_result_sentence(record))
             lines.append(f"Source: {record['source']}, page {page}.")
             chunks.append({
                 "chunk_id": chunk_id, "text": "\n".join(lines), "metadata": metadata,
                 "units": units, "data": copy.deepcopy(record),
             })
-    for chunk in _page_chunks(document):
+    for chunk in _table_chunks(document, match_title, page_images) + _page_chunks(document):
         if chunk["chunk_id"] in seen:
-            raise ValueError("Duplicate page-evidence chunk identity.")
+            raise ValueError("Duplicate chunk identity.")
         seen.add(chunk["chunk_id"])
         chunks.append(chunk)
     return chunks

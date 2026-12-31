@@ -10,7 +10,7 @@ from unittest import mock
 from football_report_analyst.embeddings import (StaleEmbeddingsError, build_embeddings, dense_search,
                                                 load_embeddings)
 from football_report_analyst.ollama_client import OllamaConfig, OllamaError, chat, embed
-from football_report_analyst.rag import (VISUAL_NOTE, answer, answer_without_retrieval,
+from football_report_analyst.rag import (RAG_RECORD_TYPES, VISUAL_NOTE, answer, answer_without_retrieval,
                                          reciprocal_rank_fusion, retrieve)
 from football_report_analyst.search import _normalize, build_index
 from test_search import corpus
@@ -70,6 +70,13 @@ class RagProjectTests(unittest.TestCase):
                                   "right_team": "Côte d'Ivoire", "record_type": "page_text",
                                   "requires_visual_verification": True},
                      "data": {}, "units": {}})
+        rows.append({"chunk_id": "33:table:team_summary", "data": {}, "units": {},
+                     "text": "Match 33: Germany vs Côte d'Ivoire. Full table: Team statistics.\n"
+                             "Statistic | Germany | Côte d'Ivoire\nExpected goals (xG) | 2.47 | 1.27",
+                     "metadata": {"source": "match-33.pdf", "page": 3, "match_id": 33, "match_date": "2026-06-20",
+                                  "group": "E", "stage": "group_stage", "left_team": "Germany",
+                                  "right_team": "Côte d'Ivoire", "record_type": "table",
+                                  "table_type": "team_summary_records", "players": []}})
         self.corpus_path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
         build_index(self.corpus_path, self.index)
         build_embeddings(self.corpus_path, self.processed, config=CONFIG, batch_size=7, embed_fn=fake_embed)
@@ -124,6 +131,21 @@ class RagProjectTests(unittest.TestCase):
                 self.assertEqual(result["filters"]["match_id"], 33)
                 self.assertTrue(result["evidence"])
                 self.assertTrue(all(item["metadata"]["match_id"] == 33 for item in result["evidence"]))
+
+    def test_rag_searches_tables_not_per_row_chunks(self):
+        for retriever in ("bm25", "dense", "hybrid"):
+            with self.subTest(retriever=retriever):
+                result = retrieve(self.project, "What was Germany's xG against Ivory Coast?", retriever=retriever,
+                                  top_k=5, config=CONFIG, embed_fn=fake_embed)
+                types = {item["metadata"]["record_type"] for item in result["evidence"]}
+                self.assertLessEqual(types, set(RAG_RECORD_TYPES))
+                self.assertIn("33:table:team_summary", [item["chunk_id"] for item in result["evidence"]])
+
+    def test_named_player_narrows_by_team_without_excluding_tables(self):
+        result = retrieve(self.project, "How many goals did Kai Havertz score in Group E?", retriever="bm25",
+                          config=CONFIG, embed_fn=fake_embed)
+        self.assertEqual((result["player_mentioned"], result["filters"]["player"], result["filters"]["team"]),
+                         ("Kai HAVERTZ", None, "Germany"))
 
     def test_unknown_retriever_is_rejected(self):
         with self.assertRaises(ValueError):

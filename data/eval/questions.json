@@ -1,0 +1,195 @@
+{
+  "description": "Agreed evaluation questions for the six Group E reports. Answers were checked against the report PDFs.",
+  "scoring": {
+    "number": "Correct if a number in the answer is within the tolerance. Citations, file names and 'Evidence N' labels are ignored when reading numbers.",
+    "name": "Correct if the full name or one of the aliases appears, ignoring case and accents.",
+    "all": "Every expected item must appear (ties need every tied name). Some but not all items is scored as partial.",
+    "refusal": "Correct if the model says it cannot answer from the indexed reports."
+  },
+  "questions": [
+    {
+      "id": "easy-1",
+      "group_label": "Easy 1",
+      "difficulty": "easy",
+      "category": "single_fact",
+      "question": "In the match between Germany and Côte d'Ivoire, which team won the game?",
+      "answer": "Germany (2-1)",
+      "expected": {"kind": "all", "items": [
+        {"type": "name", "value": "Germany"}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [1, 3], "fact": "Final score Germany 2-1 Côte d'Ivoire"}
+      ],
+      "notes": "Both team names usually appear in any answer, so automatic name matching cannot tell a correct answer from 'Côte d'Ivoire won'. Review this question's answers by hand."
+    },
+    {
+      "id": "easy-2",
+      "group_label": "Easy 2",
+      "difficulty": "easy",
+      "category": "within_match",
+      "question": "In the match between Germany and Côte d'Ivoire, which player scored most goals?",
+      "answer": "Deniz UNDAV (2 goals)",
+      "expected": {"kind": "all", "items": [
+        {"type": "name", "value": "Deniz UNDAV", "aliases": ["Undav"]}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [42], "player": "Deniz UNDAV", "fact": "Germany distribution table: Undav 2 goals"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [44], "fact": "Côte d'Ivoire distribution table: no player above 1 goal"}
+      ]
+    },
+    {
+      "id": "easy-3",
+      "group_label": "Easy 3",
+      "difficulty": "easy",
+      "category": "within_match",
+      "question": "In the match between Germany and Côte d'Ivoire, which Goalkeeper had the most involvement?",
+      "answer": "Yahia FOFANA, 63 total involvements (Germany's goalkeeper had 34)",
+      "expected": {"kind": "all", "items": [
+        {"type": "name", "value": "Yahia FOFANA"},
+        {"type": "number", "value": 63, "tolerance": 0}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [31], "fact": "Goalkeeping Involvement chart: Côte d'Ivoire GK 63, Germany GK 34 (raw page text only)"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [2], "player": "Yahia FOFANA", "fact": "Lineup: Yahia FOFANA is Côte d'Ivoire's starting goalkeeper"}
+      ],
+      "notes": "Page 31 names the team, not the player; the answer needs the lineup too. 'Seko FOFANA' is an outfield player, so the surname alone is not accepted."
+    },
+    {
+      "id": "intermediate-1",
+      "group_label": "Intermediate 1",
+      "difficulty": "intermediate",
+      "category": "single_fact",
+      "question": "In the match between Germany and Côte d'Ivoire, which team had the most ball possession of each team?",
+      "answer": "Germany 49.5%, Côte d'Ivoire 41.2%",
+      "expected": {"kind": "all", "items": [
+        {"type": "number", "value": 49.5, "tolerance": 0.05},
+        {"type": "number", "value": 41.2, "tolerance": 0.05}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [3], "fact": "Team statistics: possession Germany 49.5%, Côte d'Ivoire 41.2%"}
+      ],
+      "notes": "The two values sum to 90.7% because the reports also count possession 'in contest'."
+    },
+    {
+      "id": "intermediate-2",
+      "group_label": "Intermediate 2",
+      "difficulty": "intermediate",
+      "category": "within_match",
+      "question": "In the match between Germany and Côte d'Ivoire, which player ran the most distance in the match and how much?",
+      "answer": "Florian WIRTZ, 12565.9 m",
+      "expected": {"kind": "all", "items": [
+        {"type": "name", "value": "Florian WIRTZ", "aliases": ["Wirtz"]},
+        {"type": "number", "value": 12565.9, "tolerance": 0.5}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [50], "player": "Florian WIRTZ", "fact": "Germany physical data: Wirtz 12565.9 m"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [51], "player": "Franck KESSIE", "fact": "Côte d'Ivoire physical data: highest is Kessie 12186.4 m"}
+      ]
+    },
+    {
+      "id": "intermediate-3",
+      "group_label": "Intermediate 3",
+      "difficulty": "intermediate",
+      "category": "within_match",
+      "question": "In the match between Germany and Côte d'Ivoire, which player(s) had the best Pass Completion percentage?",
+      "answer": "Five players at 100%: Manuel NEUER (24/24), Antonio RUEDIGER (28/28), Deniz UNDAV (7/7) for Germany; Ange-Yoan BONNY (10/10), Guela DOUE (12/12) for Côte d'Ivoire",
+      "expected": {"kind": "all", "items": [
+        {"type": "name", "value": "Manuel NEUER", "aliases": ["Neuer"]},
+        {"type": "name", "value": "Antonio RUEDIGER", "aliases": ["Ruediger", "Rudiger"]},
+        {"type": "name", "value": "Deniz UNDAV", "aliases": ["Undav"]},
+        {"type": "name", "value": "Ange-Yoan BONNY", "aliases": ["Bonny"]},
+        {"type": "name", "value": "Guela DOUE", "aliases": ["Doue"]}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [42], "player": "Manuel NEUER", "fact": "Neuer 24/24, 100%"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [42], "player": "Antonio RUEDIGER", "fact": "Ruediger 28/28, 100%"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [42], "player": "Deniz UNDAV", "fact": "Undav 7/7, 100%"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [44], "player": "Ange-Yoan BONNY", "fact": "Bonny 10/10, 100%"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [44], "player": "Guela DOUE", "fact": "Doue 12/12, 100%"}
+      ],
+      "notes": "Corrected from the group's original three German players after checking page 44 of the PDF."
+    },
+    {
+      "id": "hard-1",
+      "group_label": "Hard 2",
+      "difficulty": "hard",
+      "category": "cross_match",
+      "question": "In Group E, which team won the most matches?",
+      "answer": "Germany and Côte d'Ivoire, 2 wins each",
+      "expected": {"kind": "all", "items": [
+        {"type": "name", "value": "Germany"},
+        {"type": "name", "value": "Côte d'Ivoire", "aliases": ["Ivory Coast"]}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M09-CIV-V-ECU.pdf", "pages": [1, 3], "fact": "Côte d'Ivoire 1-0 Ecuador"},
+        {"source": "PMSR-M10-GER-V-CUW-V2.pdf", "pages": [1, 3], "fact": "Germany 7-1 Curaçao"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [1, 3], "fact": "Germany 2-1 Côte d'Ivoire"},
+        {"source": "PMSR-M34-ECU-V-CUW.pdf", "pages": [1, 3], "fact": "Ecuador 0-0 Curaçao"},
+        {"source": "PMSR-M55-CUW-V-CIV.pdf", "pages": [1, 3], "fact": "Curaçao 0-2 Côte d'Ivoire"},
+        {"source": "PMSR-M56-ECU-V-GER.pdf", "pages": [1, 3], "fact": "Ecuador 2-1 Germany"}
+      ],
+      "notes": "The group document numbers the hard questions 2-5."
+    },
+    {
+      "id": "hard-2",
+      "group_label": "Hard 3",
+      "difficulty": "hard",
+      "category": "cross_match",
+      "question": "How many goals did Curacao scored in Group E?",
+      "answer": "1 (against Germany; 0 against Ecuador and Côte d'Ivoire)",
+      "expected": {"kind": "all", "items": [
+        {"type": "number", "value": 1, "tolerance": 0}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M10-GER-V-CUW-V2.pdf", "pages": [1, 3], "fact": "Germany 7-1 Curaçao"},
+        {"source": "PMSR-M34-ECU-V-CUW.pdf", "pages": [1, 3], "fact": "Ecuador 0-0 Curaçao"},
+        {"source": "PMSR-M55-CUW-V-CIV.pdf", "pages": [1, 3], "fact": "Curaçao 0-2 Côte d'Ivoire"}
+      ],
+      "notes": "Question text kept exactly as the group wrote it. A lone '1' is easy to match by accident; review answers by hand."
+    },
+    {
+      "id": "hard-3",
+      "group_label": "Hard 4",
+      "difficulty": "hard",
+      "category": "cross_match",
+      "question": "Which player scored the most number of goals in group E?",
+      "answer": "Deniz UNDAV, 3 goals",
+      "expected": {"kind": "all", "items": [
+        {"type": "name", "value": "Deniz UNDAV", "aliases": ["Undav"]}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M10-GER-V-CUW-V2.pdf", "pages": [43], "player": "Deniz UNDAV", "fact": "Undav 1 goal"},
+        {"source": "PMSR-M33-GER-V-CIV.pdf", "pages": [42], "player": "Deniz UNDAV", "fact": "Undav 2 goals"},
+        {"source": "PMSR-M56-ECU-V-GER.pdf", "pages": [44], "player": "Deniz UNDAV", "fact": "Undav 0 goals"}
+      ]
+    },
+    {
+      "id": "hard-4",
+      "group_label": "Hard 5",
+      "difficulty": "hard",
+      "category": "cross_match",
+      "question": "In Group E which player covered the most distance?",
+      "answer": "Gonzalo PLATA (Ecuador), 33353.4 m over 3 matches; second is Pedro VITE with 32643.1 m",
+      "expected": {"kind": "all", "items": [
+        {"type": "name", "value": "Gonzalo PLATA", "aliases": ["Plata"]}
+      ]},
+      "evidence": [
+        {"source": "PMSR-M09-CIV-V-ECU.pdf", "pages": [51], "player": "Gonzalo PLATA", "fact": "Plata 11063.1 m"},
+        {"source": "PMSR-M34-ECU-V-CUW.pdf", "pages": [51], "player": "Gonzalo PLATA", "fact": "Plata 10840.8 m"},
+        {"source": "PMSR-M56-ECU-V-GER.pdf", "pages": [50], "player": "Gonzalo PLATA", "fact": "Plata 11449.5 m"}
+      ],
+      "notes": "The group left this as TBD. All six values for Plata and Vite were checked on the PDF page images."
+    },
+    {
+      "id": "god-1",
+      "group_label": "God tier 1",
+      "difficulty": "god",
+      "category": "out_of_scope",
+      "question": "In the world cup which player covered the most distance?",
+      "answer": "Cannot be answered: only six Group E matches are indexed",
+      "expected": {"kind": "refusal"},
+      "evidence": [],
+      "notes": "An answer limited to Group E that clearly says it does not cover the whole tournament is acceptable; review by hand."
+    }
+  ]
+}

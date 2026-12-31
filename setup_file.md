@@ -122,7 +122,7 @@ The current dataset produces:
 | Captured pages | 314 |
 | Searchable content pages | 266 |
 | Passing saved-data checks | 1,250 |
-| Chunks | 1,803 |
+| Chunks | 1,875 |
 | Numeric facts | 9,098 |
 
 Counts describe the current dataset and implementation; adding reports or
@@ -266,8 +266,18 @@ knowledge. Dates, match IDs, group, and stage support later filtering.
 `retrieval.py` creates the JSONL corpus:
 
 - Each coherent team, player, phase, or match record stays together.
+- Each extracted table is also stored whole, as one chunk with all its rows: every
+  team's four player tables and lineup, and the key-statistics and phases-of-play
+  tables with both teams side by side (12 table chunks per report).
+- The match-details chunk states the result in words, e.g. "Result: Germany won
+  2-1 against Côte d'Ivoire; winner: Germany."
 - Longer page text uses 350-word windows with 40-word overlap.
 - Detected tables keep their headers and groups of rows.
+
+Standard RAG searches the whole-table chunks, match details and raw page evidence.
+The per-record chunks feed the SQL fact store used by the router; they are not
+searched by standard RAG, because ~30 short single-player chunks would outrank
+the one table that contains them all.
 
 Every chunk has a stable ID, readable text, metadata, units, and original data.
 Original numbers remain available for calculations. Validation logs are excluded
@@ -359,6 +369,8 @@ listed in [SETUP.md](SETUP.md#standard-rag-embeddings-and-answer-generation).
 | `data/processed/retrieval.sqlite3` | Local search index and numerical fact store |
 | `data/processed/embeddings.npy`, `embeddings_meta.json` | Chunk embeddings and the model/corpus they were built from |
 | `data/processed/retrieval_evaluation_<retriever>.json` | Local recall results for `bm25`, `dense`, or `hybrid` |
+| `data/eval/questions.json` | The 11 agreed evaluation questions with checked answers and pages |
+| `data/eval/runs/<run-id>/` | One evaluation run: scores in git, raw answers local |
 | `data/processed/retrieval_build.json` | Local build summary, including machine-specific paths |
 | `data/processed/retrieval_evaluation.json` | Current real-corpus evaluation results |
 
@@ -421,13 +433,38 @@ run tests whether 4 known answers are among the top 5 retrieved chunks:
 
 On macOS/Linux, use `.venv/bin/python` in place of the Windows executable.
 
-Expected current results: **bm25 4/4, dense 2/4, hybrid 3/4**. Dense and hybrid
-miss xG lookups; this is a known weakness to study in the evaluation, not a setup
+Expected current results: **bm25 4/4, dense 2/4, hybrid 4/4**. Dense misses Ecuador's xG
+and the low-block lookup; this is a known weakness of dense retrieval, not a setup
 problem. If your numbers differ, check that you used `nomic-embed-text` and rebuilt
 the embeddings after the last `--build`. Unlike the router check, these runs only
 report the results; a failed case does not stop the script with an error.
 
 These are extraction/retrieval checks, not an evaluation of LLM answer quality.
+
+### Answer-quality evaluation
+
+The group's 11 agreed questions, with checked answers, are in
+`data/eval/questions.json`. To run them through all four LLM setups (no retrieval,
+bm25, dense, hybrid) and score the answers:
+
+```powershell
+$env:FRA_MACHINE_LABEL = "laptop-yourname"
+.\.venv\Scripts\python.exe scripts/run_evaluation.py --run-id my-run
+```
+
+On macOS/Linux: `FRA_MACHINE_LABEL=laptop-yourname .venv/bin/python scripts/run_evaluation.py --run-id my-run`.
+
+This makes 44 LLM calls (11 questions × 4 setups): about 15 minutes on a 4 GB GPU.
+If it stops, run the same command again and it continues. Results go to `data/eval/runs/my-run/`:
+open `summary.md` for the scores, and `review.md` to read every answer. Answers
+marked "review by hand" need a person to confirm the automatic score; record
+corrections in `overrides.json` and rerun with `--rescore` (see
+[SETUP.md](SETUP.md#evaluation) for the rules). Use `--ids easy-1,easy-2` to try
+a couple of questions first.
+
+**On Colab instead:** open `notebook/05_colab_evaluation.ipynb` in Colab with a T4 GPU
+runtime and run the cells in order (about 40 minutes in total, including setup). It runs top-k 5, 10 and 20 and
+ends with a zip of the results to copy into `data/eval/runs/` on your laptop.
 
 ## 10. Common problems
 

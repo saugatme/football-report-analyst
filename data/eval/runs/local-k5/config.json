@@ -1,0 +1,22 @@
+{
+  "run_id": "local-k5",
+  "llm_model": "llama3.1:8b",
+  "embed_model": "nomic-embed-text",
+  "num_ctx": 8192,
+  "machine": "laptop-gtx1650",
+  "git_commit": "851083c+uncommitted-changes",
+  "python": "3.14.3",
+  "system": "Windows",
+  "started": "2026-12-31T12:24:35",
+  "questions_file": "data/eval/questions.json",
+  "setups": [
+    "no_retrieval",
+    "bm25",
+    "dense",
+    "hybrid"
+  ],
+  "top_k": [
+    5
+  ],
+  "finished": "2026-12-31T12:48:22"
+}

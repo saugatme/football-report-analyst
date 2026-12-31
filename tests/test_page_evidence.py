@@ -64,7 +64,9 @@ class PageEvidenceTests(unittest.TestCase):
     def test_blank_and_divider_pages_are_not_indexed(self):
         data = document()
         data["page_records"] = [{"search_eligible": False, "page": 52, "image_path": "page_assets/example/page_052.png"}]
-        self.assertEqual(len(chunk_document(data)), 12)
+        chunks = chunk_document(data)
+        self.assertFalse(any(c["metadata"]["record_type"] in {"page_text", "layout_table"} for c in chunks))
+        self.assertFalse(any(c["metadata"]["page"] == 52 for c in chunks))
 
 
 if __name__ == "__main__":

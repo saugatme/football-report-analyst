@@ -56,9 +56,35 @@ def document():
 class RetrievalChunkTests(unittest.TestCase):
     def test_one_chunk_per_record_and_no_validation_text(self):
         chunks = chunk_document(document())
-        self.assertEqual(len(chunks), 12)
-        self.assertEqual(len({c["chunk_id"] for c in chunks}), 12)
+        records = [c for c in chunks if c["metadata"]["record_type"] != "table"]
+        self.assertEqual(len(records), 12)
+        self.assertEqual(len({c["chunk_id"] for c in chunks}), len(chunks))
         self.assertTrue(all("validation_is_not_retrieval_evidence" not in c["text"] for c in chunks))
+
+    def test_each_table_is_also_one_whole_chunk(self):
+        tables = {(c["metadata"]["table_type"], c["metadata"].get("team")): c
+                  for c in chunk_document(document()) if c["metadata"]["record_type"] == "table"}
+        # 4 player tables + lineup for Germany (the fixture's only player team), plus the
+        # two-team summary and phases tables.
+        self.assertEqual(len(tables), 7)
+        physical = tables[("physical_records", "Germany")]
+        self.assertIn("Total distance (m)", physical["text"])
+        self.assertIn("Deniz UNDAV (26) | 12345.67 | 30.3", physical["text"])
+        self.assertEqual((physical["metadata"]["players"], physical["metadata"]["page"]), (["Deniz UNDAV"], 50))
+        self.assertEqual(physical["units"], {})
+        summary = tables[("team_summary_records", None)]
+        self.assertIn("Statistic | Germany | Côte d'Ivoire", summary["text"])
+        self.assertIn("Expected goals (xG) | 2.47 | 1.27", summary["text"])
+        self.assertIn("In-contest possession (not assigned to either team): 9.3%", summary["text"])
+        self.assertIn("Out of possession: Low Block (%) | 15 | 33", tables[("phase_records", None)]["text"])
+
+    def test_match_result_is_stated_in_words(self):
+        cover = next(c for c in chunk_document(document()) if c["metadata"]["record_type"] == "match_metadata")
+        self.assertIn("Result: Germany won 2-1 against Côte d'Ivoire; winner: Germany.", cover["text"])
+        draw = document()
+        draw["match_metadata"]["right_score"] = 2
+        cover = next(c for c in chunk_document(draw) if c["metadata"]["record_type"] == "match_metadata")
+        self.assertIn("Result: Germany and Côte d'Ivoire drew 2-2; neither team won.", cover["text"])
 
     def test_context_and_citation_are_preserved(self):
         chunk = next(c for c in chunk_document(document()) if c["metadata"]["record_type"] == "physical_records")
@@ -133,7 +159,7 @@ class RetrievalChunkTests(unittest.TestCase):
             (root / "example_extraction.json").write_text(json.dumps(document(), ensure_ascii=False), encoding="utf-8")
             output = build_chunks(root, root / "chunks.jsonl")
             chunks = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
-            self.assertEqual(len(chunks), 12)
+            self.assertEqual(len(chunks), 19)  # 12 record chunks + 7 table chunks
             self.assertTrue(any("Côte d'Ivoire" in c["text"] for c in chunks))
 
     def test_empty_or_invalid_input_preserves_existing_corpus(self):

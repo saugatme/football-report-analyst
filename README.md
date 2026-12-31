@@ -9,9 +9,10 @@ reports, with supporting statistics and citations to the original report pages.
 > **Status:** Full-page evidence capture, structured extraction, chunking, local
 > indexing, and retrieval are implemented for the six Group E reports. Standard RAG
 > is connected: BM25, embedding, or hybrid retrieval feeds a local Llama 3.1 8B
-> (through Ollama) that answers with page citations. Answer-quality evaluation on
-> the agreed question set is the next step. Chart interpretation still requires
-> visual review where a custom semantic parser is unavailable.
+> (through Ollama) that answers with page citations. The group's 11 evaluation
+> questions run and are scored per setup (first local run: `data/eval/runs/local-k5/`).
+> Chart interpretation still requires visual review where a custom semantic parser
+> is unavailable.
 
 ## Extraction implemented so far
 
@@ -54,15 +55,18 @@ calling a model.
 
 ## Standard RAG
 
-`embeddings.py` embeds every chunk with `nomic-embed-text` and searches them by
+Each extracted table is stored as one chunk with all its rows (a team's player
+table, or the key statistics of both teams), and match results are stated in words.
+`embeddings.py` embeds the chunks with `nomic-embed-text` and searches them by
 cosine similarity. `rag.py` retrieves the top-k chunks with BM25, embeddings, or
-both merged by reciprocal rank fusion (`hybrid`, the default), filtered by any
-match, team, group, or player the question names. Llama 3.1 8B then answers from
-those chunks only and cites source pages. Both models run locally through Ollama;
-no API key or paid service is needed. Standard RAG deliberately does not use the
-SQL fact store, so numeric and cross-match questions depend on what retrieval
-finds. A no-retrieval mode asks the same model without context, as a baseline.
-Setup and commands are in [SETUP.md](SETUP.md#standard-rag-embeddings-and-answer-generation).
+both merged by reciprocal rank fusion (`hybrid`, the default), searching whole
+tables, match results and raw page text, filtered by any match, team or group the
+question names (a named player narrows the search to their team). Llama 3.1 8B
+then answers from those chunks only and cites source pages. Both models run
+locally through Ollama; no API key or paid service is needed. Standard RAG
+deliberately does not use the SQL fact store, so numeric and cross-match
+questions depend on what retrieval finds. A no-retrieval mode asks the same
+model without context, as a baseline. Setup and commands are in [SETUP.md](SETUP.md#standard-rag-embeddings-and-answer-generation).
 
 ## The idea
 
@@ -93,8 +97,9 @@ flowchart LR
     RT -.-> IDX
 ```
 
-Next stage: score the no-retrieval baseline and the three retrievers on the agreed
-question set (answer accuracy, retrieval recall@k, citation correctness).
+Local evaluation (top-k 5, `data/eval/runs/local-k5/`): hybrid retrieval answers
+4 of the 11 questions correctly, against 1/11 with no retrieval. Next: the same
+evaluation at top-k 5, 10 and 20 on a Colab GPU with `notebook/05_colab_evaluation.ipynb`.
 
 ## Starter data
 
@@ -107,13 +112,17 @@ The direct download links are in [data/sources.csv](data/sources.csv).
 counts, and SHA-256 checksums. The six raw PDFs, extracted JSON files, and coverage
 inventory are versioned with the code. The original project proposal stays local.
 
-## Evaluation idea
+## Evaluation
 
-The proposal suggests around 30 manually verified questions covering fact lookups,
-calculations, and cross-match comparisons. Both sides of the comparison now run:
-answers with retrieval (`--answer`) and without it (`--answer ... --no-retrieval`).
-The scoring of accuracy, retrieval recall, and citation correctness on the agreed
-questions is not built yet. Agentic RAG and GraphRAG remain optional extensions.
+The group agreed on 11 questions (`data/eval/questions.json`), fewer than the
+proposal's ~30: single-fact lookups, comparisons within one match, aggregations
+across matches, and one out-of-scope question. Each expected answer was checked
+against the PDFs. `scripts/run_evaluation.py` runs them through the no-retrieval
+baseline and the BM25, dense and hybrid RAG setups, and scores answer accuracy
+(correct / partial / abstained / wrong), retrieval recall@k and citation
+correctness. Flagged answers are checked by hand, with recorded overrides. With
+3–4 questions per category, results show direction, not statistical significance.
+Agentic RAG and GraphRAG remain optional extensions.
 
 ## Repository
 
@@ -139,6 +148,11 @@ scripts/run_pipeline.py
                    Portable command-line entry point
 scripts/evaluate_retrieval.py
                    Router checks and retrieval recall per retriever
+src/football_report_analyst/evaluation.py
+                   Scoring rules for the evaluation questions
+scripts/run_evaluation.py
+                   Runs and scores the evaluation questions per setup
+data/eval/         Evaluation questions and run results (settings and scores)
 tests/             Fixture-based parser, validation, retrieval, and RAG tests
 notebook/          Learning, development, and extraction-runner notebooks
 data/sources.csv   Links to the six reports

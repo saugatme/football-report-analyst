@@ -117,14 +117,15 @@ def load_embeddings(output_dir: str | Path, corpus_path: str | Path, *, config: 
 
 
 def dense_search(index_path, store: EmbeddingStore, query: str, top_k: int = 5, *, match_id=None, team=None,
-                 group=None, player=None, record_type=None, config: OllamaConfig | None = None,
-                 embed_fn=embed) -> list[dict]:
+                 group=None, player=None, record_type=None, record_types=None,
+                 config: OllamaConfig | None = None, embed_fn=embed) -> list[dict]:
     """Cosine-similarity search with the same filters as BM25 `search`."""
     if not 1 <= top_k <= 50:
         raise ValueError("top_k must be between 1 and 50.")
     if not query.strip():
         return []
-    where, arguments = chunk_filter_sql(match_id=match_id, team=team, group=group, player=player, record_type=record_type)
+    where, arguments = chunk_filter_sql(match_id=match_id, team=team, group=group, player=player,
+                                        record_type=record_type, record_types=record_types)
     sql = "SELECT c.* FROM chunks c" + (" WHERE " + " AND ".join(where) if where else "")
     with _connect(index_path) as connection:
         rows = connection.execute(sql, arguments).fetchall()

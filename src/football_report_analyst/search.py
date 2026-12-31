@@ -145,9 +145,16 @@ def index_scope(index_path) -> dict:
             "limitation": "Answers are limited to indexed reports; this is not the whole World Cup."}
 
 
-def chunk_filter_sql(*, match_id=None, team=None, group=None, player=None, record_type=None):
-    """Bound WHERE conditions over the `chunks` table (alias c), shared by every retriever."""
+def chunk_filter_sql(*, match_id=None, team=None, group=None, player=None, record_type=None, record_types=None):
+    """Bound WHERE conditions over the `chunks` table (alias c), shared by every retriever.
+
+    `record_types` limits the search to a set of chunk types (standard RAG searches whole
+    tables, not the per-row chunks that feed the SQL fact store).
+    """
     where, arguments = [], []
+    if record_types is not None:
+        where.append("c.record_type IN (" + ",".join("?" * len(record_types)) + ")")
+        arguments.extend(record_types)
     for column, value in (("match_id", match_id), ("group_name", group), ("player", player), ("record_type", record_type)):
         if value is not None:
             where.append(f"c.{column} = ? COLLATE NOCASE")
@@ -164,7 +171,7 @@ def chunk_from_row(row, score) -> dict:
 
 
 def search(index_path, query: str, top_k: int = 5, *, match_id=None, team=None,
-           group=None, player=None, record_type=None) -> list[dict]:
+           group=None, player=None, record_type=None, record_types=None) -> list[dict]:
     """BM25 keyword search with bound filters; scores are not probabilities."""
     if not 1 <= top_k <= 50:
         raise ValueError("top_k must be between 1 and 50.")
@@ -172,8 +179,8 @@ def search(index_path, query: str, top_k: int = 5, *, match_id=None, team=None,
     if not terms:
         return []
     expression = " OR ".join('"' + word + '"' for word in terms)
-    filters, filter_arguments = chunk_filter_sql(match_id=match_id, team=team, group=group,
-                                                 player=player, record_type=record_type)
+    filters, filter_arguments = chunk_filter_sql(match_id=match_id, team=team, group=group, player=player,
+                                                 record_type=record_type, record_types=record_types)
     where, arguments = ["evidence_fts MATCH ?", *filters], [expression, *filter_arguments]
     sql = """SELECT c.*,bm25(evidence_fts,1.0,2.0,3.0,0.2) AS rank
              FROM evidence_fts JOIN chunks c ON c.rowid=evidence_fts.rowid WHERE """

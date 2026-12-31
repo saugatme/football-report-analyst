@@ -16,15 +16,17 @@ sys.path.insert(0, str(project / "src"))
 from football_report_analyst.search import retrieve_question, search
 
 
+def _table(match_id, table_type, must_contain):
+    """Standard RAG searches whole-table chunks: the fact's table for that match, containing the value."""
+    return lambda c: (c["metadata"].get("match_id") == match_id and c["metadata"].get("record_type") == "table"
+                      and c["metadata"].get("table_type") == table_type and must_contain in c["text"])
+
+
 # Standard-RAG retrieval cases: (question, predicate an answering chunk must satisfy).
 RAG_CASES = (
-    ("What was Germany's xG against Côte d'Ivoire?",
-     lambda c: c["metadata"].get("match_id") == 33 and c["metadata"].get("team") == "Germany" and c["data"].get("xg") == 2.47),
-    ("What was Ecuador's xG against Curaçao?",
-     lambda c: c["metadata"].get("match_id") == 34 and c["metadata"].get("team") == "Ecuador" and c["data"].get("xg") == 2.76),
-    ("What was Germany's low block percentage against Curaçao?",
-     lambda c: c["metadata"].get("match_id") == 10 and c["metadata"].get("team") == "Germany"
-     and c["metadata"].get("record_type") == "phase_records" and c["metadata"].get("phase") == "low_block"),
+    ("What was Germany's xG against Côte d'Ivoire?", _table(33, "team_summary_records", "Expected goals (xG) | 2.47 |")),
+    ("What was Ecuador's xG against Curaçao?", _table(34, "team_summary_records", "Expected goals (xG) | 2.76 |")),
+    ("What was Germany's low block percentage against Curaçao?", _table(10, "phase_records", "Low Block (%)")),
     ("Show the passing network for Germany against Côte d'Ivoire",
      lambda c: c["metadata"].get("match_id") == 33 and c["metadata"].get("page_type") == "passing_networks"),
 )

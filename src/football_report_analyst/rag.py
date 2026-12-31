@@ -13,6 +13,11 @@ from .search import detect_filters, search
 RETRIEVERS = ("bm25", "dense", "hybrid")
 RRF_K = 60  # standard reciprocal-rank-fusion constant
 
+# Standard RAG searches whole tables, match results and raw page evidence. The per-row chunks
+# (one per player or team record) stay in the index only for the SQL fact store: when both are
+# searchable, ~30 short row chunks outrank the table that holds them all.
+RAG_RECORD_TYPES = ("table", "match_metadata", "page_text", "layout_table")
+
 VISUAL_NOTE = ("[Note: this passage comes from automatic page-layout capture; the original page image "
                "was not shown to the model, so chart relationships and value-to-label pairings may be unreliable.]")
 
@@ -44,17 +49,20 @@ def retrieve(project_dir, question: str, *, retriever: str = "hybrid", top_k: in
     paths = project_paths(project_dir)
     detected = detect_filters(paths["index"], question)
     filters = detected["filters"]
+    # Tables hold every player's row, so a named player narrows the search through their team
+    # (already in the filters); a player filter would exclude the tables themselves.
+    applied = {**filters, "player": None}
     pool = min(50, max(20, 4 * top_k)) if retriever == "hybrid" else top_k
     rankings = []
     if retriever in ("bm25", "hybrid"):
-        rankings.append(search(paths["index"], question, pool, **filters))
+        rankings.append(search(paths["index"], question, pool, **applied, record_types=RAG_RECORD_TYPES))
     if retriever in ("dense", "hybrid"):
         store = load_embeddings(paths["embeddings"], paths["corpus"], config=config)
-        rankings.append(dense_search(paths["index"], store, question, pool, **filters,
-                                     config=config, embed_fn=embed_fn))
+        rankings.append(dense_search(paths["index"], store, question, pool, **applied,
+                                     record_types=RAG_RECORD_TYPES, config=config, embed_fn=embed_fn))
     evidence = reciprocal_rank_fusion(rankings, top_k) if retriever == "hybrid" else rankings[0]
-    return {"question": question, "retriever": retriever, "filters": filters,
-            "evidence": evidence, "scope": detected["scope"]}
+    return {"question": question, "retriever": retriever, "filters": applied,
+            "player_mentioned": filters["player"], "evidence": evidence, "scope": detected["scope"]}
 
 
 RAG_SYSTEM_PROMPT = (
@@ -90,7 +98,8 @@ def _prompt_evidence(evidence: list[dict]) -> list[dict]:
 
 def _evidence_summary(evidence: list[dict]) -> list[dict]:
     return [{"chunk_id": item["chunk_id"], "source": item["metadata"]["source"], "page": item["metadata"]["page"],
-             "record_type": item["metadata"]["record_type"], "score": item["score"],
+             "record_type": item["metadata"]["record_type"], "player": item["metadata"].get("player"),
+             "players": item["metadata"].get("players", []), "score": item["score"],
              "requires_visual_verification": bool(item["metadata"].get("requires_visual_verification"))}
             for item in evidence]
 

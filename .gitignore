@@ -46,3 +46,7 @@ models/**
 !data/processed/retrieval_chunks.jsonl
 !data/processed/retrieval_evaluation.json
 tmp/
+
+# Evaluation runs: keep settings and scores, not raw model answers
+data/eval/runs/*/answers.jsonl
+data/eval/runs/*/review.md

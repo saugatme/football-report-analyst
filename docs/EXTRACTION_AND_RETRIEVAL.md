@@ -120,8 +120,22 @@ Loading refuses outdated vectors (changed corpus or a different model) instead o
 returning wrong matches. Search is an exact cosine-similarity scan, which at under
 2,000 chunks takes milliseconds, so there is no vector database.
 
-`rag.py` reuses the router's name detection (`detect_filters`) to turn match, team,
-group, and player names into the same filters for every retriever:
+**What standard RAG searches.** `retrieval.py` stores each extracted table twice:
+one chunk per row (feeding the SQL fact store) and one whole-table chunk with every
+row in printed order (12 per report: each team's distributions, physical, offers,
+defensive and lineup tables, plus key statistics and phases of play with both teams
+side by side). Rows are not sorted or totalled, so the model still reads and compares
+the values. Standard RAG searches only the whole tables, the match-details chunks
+(which state the result in words, e.g. "Germany won 2-1 against Côte d'Ivoire") and
+the raw page evidence. When both kinds were searchable, a question such as "which
+player ran the most distance?" retrieved five of the ~30 single-player chunks, which
+outranked the table holding them all (it ranked about 40th), so the model picked the
+highest of five arbitrary players.
+
+`rag.py` reuses the router's name detection (`detect_filters`) to turn match, team
+and group names into the same filters for every retriever. A named player narrows
+the search to their team; the player filter itself is dropped, since tables hold
+every player:
 
 - `bm25`: FTS5 keyword ranking.
 - `dense`: cosine similarity over the filtered chunks.
@@ -140,10 +154,30 @@ Standard RAG has no SQL path, by design: numeric and cross-match questions depen
 on whether the needed rows are among the retrieved chunks. `answer_without_retrieval`
 asks the same model without context, as the proposal's baseline.
 
-Observed so far (four retrieval checks, too few to conclude much): BM25 found
-4/4 answers in the top 5, hybrid 3/4, dense 2/4. Dense missed both xG lookups,
-probably because every chunk repeats the same match header, which makes chunks
-from one match look alike to the embedding model.
+Retrieval spot checks (`evaluate_retrieval.py --retriever`, four questions): BM25
+and hybrid find the answering chunk in the top 5 for 4/4, dense for 2/4. Dense
+misses one xG lookup and the low-block lookup, probably because every chunk repeats
+the same match header, which makes chunks from one match look alike to the
+embedding model.
+
+## Answer evaluation
+
+`data/eval/questions.json` holds the group's 11 agreed questions. Expected answers
+are checked against the PDF page images; two differ from the group's first draft:
+Intermediate 3 has five players at 100% pass completion (two of them on Côte
+d'Ivoire's table, page 44), and Hard 5 is Gonzalo PLATA with 33,353.4 m. Easy 3's
+"involvement" is the Goalkeeping Involvement chart (page 31), which exists only as
+raw page text and names the team, not the goalkeeper.
+
+Evidence facts can name a player. A player-table page holds one chunk per player,
+so page-level recall would count a page as found when only another player's row
+was retrieved.
+
+`evaluation.py` scores with transparent rules rather than an LLM judge: numbers
+within a tolerance after removing citation and label digits, whole-word names
+ignoring accents, every name for ties, and refusal phrases. Its known blind spots
+are recorded per question and resolved by hand through `overrides.json`, so every
+change to an automatic score has a written reason.
 
 ## Notebook workflow
 
