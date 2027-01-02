@@ -209,7 +209,7 @@ class OllamaClientTests(unittest.TestCase):
             sent.update(json.loads(request.data))
             return Response(json.dumps({"model": "fake-llm", "message": {"content": " Hi "},
                                         "prompt_eval_count": CONFIG.num_ctx, "eval_count": 1,
-                                        "total_duration": 2e9}).encode())
+                                        "total_duration": 2e9, "done_reason": "length"}).encode())
 
         with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
             reply = chat("hello", config=CONFIG)
@@ -217,6 +217,8 @@ class OllamaClientTests(unittest.TestCase):
         self.assertFalse(sent["stream"])
         self.assertEqual(reply["text"], "Hi")
         self.assertTrue(reply["context_possibly_truncated"])
+        self.assertEqual(sent["options"]["num_predict"], CONFIG.num_predict)
+        self.assertTrue(reply["hit_token_limit"])
 
 
 if __name__ == "__main__":

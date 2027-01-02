@@ -117,7 +117,7 @@ def main():
             raise SystemExit(f"Run {run_id} was made with different settings ({', '.join(changed)}); "
                              "start a new run instead of mixing them.")
     else:
-        config = {"run_id": run_id, **current, "machine": os.environ.get("FRA_MACHINE_LABEL", "unspecified"),
+        config = {"run_id": run_id, **current, "num_predict": ollama.num_predict, "machine": os.environ.get("FRA_MACHINE_LABEL", "unspecified"),
                   "git_commit": git_commit(), "python": platform.python_version(), "system": platform.system(),
                   "started": datetime.datetime.now().isoformat(timespec="seconds"),
                   "questions_file": args.questions.relative_to(project).as_posix()

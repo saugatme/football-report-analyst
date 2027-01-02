@@ -171,7 +171,7 @@ match, team, group or player filters that the question names.
 Settings come from environment variables, so a teammate can use another machine
 (for example Ollama on a Colab GPU) or another model without code changes:
 `FRA_OLLAMA_URL` (default `http://localhost:11434`), `FRA_LLM_MODEL` (`llama3.1:8b`),
-`FRA_EMBED_MODEL` (`nomic-embed-text`), `FRA_NUM_CTX` (`8192`) and `FRA_TIMEOUT_S` (`900`).
+`FRA_EMBED_MODEL` (`nomic-embed-text`), `FRA_NUM_CTX` (`8192`), `FRA_NUM_PREDICT` (`2048`, the most tokens one answer may generate) and `FRA_TIMEOUT_S` (`900`).
 Changing the embedding model requires rebuilding the embeddings.
 
 From Python:

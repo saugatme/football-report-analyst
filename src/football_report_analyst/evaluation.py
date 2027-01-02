@@ -272,6 +272,8 @@ def render_review(scores: list[dict], records: dict, questions: dict) -> str:
         question = questions[score["question_id"]]
         record = records[score["key"]]
         flag = " ⚠ review by hand" if "by hand" in question.get("notes", "") else ""
+        if (record.get("generation") or {}).get("hit_token_limit"):
+            flag += " ⚠ cut off at the token limit"
         lines += [f"## {score['key']}: {score['outcome']}{flag}", "",
                   f"**Q:** {question['question']}  ", f"**Expected:** {question['answer']}  ",
                   f"**Matched:** {score['matched']} · **Missing:** {score['missing']}  ",

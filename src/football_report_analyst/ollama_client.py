@@ -7,6 +7,8 @@ code at another machine (for example a Colab GPU) or another model without code 
     FRA_LLM_MODEL     default llama3.1:8b
     FRA_EMBED_MODEL   default nomic-embed-text
     FRA_NUM_CTX       default 8192 (context window, in tokens, for generation)
+    FRA_NUM_PREDICT   default 2048 (most tokens one answer may generate; stops a model that
+                      keeps repeating itself, instead of waiting for the timeout)
     FRA_TIMEOUT_S     default 900 (seconds per request; generation on CPU can be slow)
 """
 import json
@@ -22,6 +24,7 @@ class OllamaConfig:
     llm_model: str = field(default_factory=lambda: os.environ.get("FRA_LLM_MODEL", "llama3.1:8b"))
     embed_model: str = field(default_factory=lambda: os.environ.get("FRA_EMBED_MODEL", "nomic-embed-text"))
     num_ctx: int = field(default_factory=lambda: int(os.environ.get("FRA_NUM_CTX", "8192")))
+    num_predict: int = field(default_factory=lambda: int(os.environ.get("FRA_NUM_PREDICT", "2048")))
     timeout_s: float = field(default_factory=lambda: float(os.environ.get("FRA_TIMEOUT_S", "900")))
 
 
@@ -67,7 +70,8 @@ def chat(prompt: str, *, system: str | None = None, config: OllamaConfig | None 
     config = config or OllamaConfig()
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     payload = {"model": config.llm_model, "messages": messages, "stream": False,
-               "options": {"temperature": temperature, "seed": seed, "num_ctx": config.num_ctx}}
+               "options": {"temperature": temperature, "seed": seed, "num_ctx": config.num_ctx,
+                           "num_predict": config.num_predict}}
     result = _post(config, "/api/chat", payload, config.llm_model)
     prompt_tokens = result.get("prompt_eval_count")
     return {
@@ -78,4 +82,7 @@ def chat(prompt: str, *, system: str | None = None, config: OllamaConfig | None 
         "total_seconds": (result.get("total_duration") or 0) / 1e9,
         # Ollama silently drops the start of prompts longer than num_ctx.
         "context_possibly_truncated": bool(prompt_tokens and prompt_tokens >= config.num_ctx),
+        "num_predict": config.num_predict,
+        # The answer was cut off at num_predict tokens (usually a model repeating itself).
+        "hit_token_limit": result.get("done_reason") == "length",
     }
