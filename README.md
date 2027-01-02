@@ -10,8 +10,8 @@ reports, with supporting statistics and citations to the original report pages.
 > indexing, and retrieval are implemented for the six Group E reports. Standard RAG
 > is connected: BM25, embedding, or hybrid retrieval feeds a local Llama 3.1 8B
 > (through Ollama) that answers with page citations. The group's 11 evaluation
-> questions have been run and reviewed by hand for every setup at top-k 5, 10 and 20
-> (results under [Evaluation](#evaluation)). Chart interpretation still requires visual review where a custom semantic parser
+> questions have been run for every setup at top-k 5, 10 and 20, with automatic scores
+> corrected by hand where needed (results under [Evaluation](#evaluation)). Chart interpretation still requires visual review where a custom semantic parser
 > is unavailable.
 
 ## Extraction implemented so far
@@ -119,8 +119,10 @@ across matches, and one out-of-scope question. Each expected answer was checked
 against the PDFs. `scripts/run_evaluation.py` runs them through the no-retrieval
 baseline and the BM25, dense and hybrid RAG setups, and scores answer accuracy
 (correct / partial / abstained / wrong), retrieval recall@k and citation
-correctness. Every answer is checked by hand, and each change to an automatic
-score is recorded with its reason in the run's `overrides.json`.
+correctness. Answers are read by hand where the automatic rules can misjudge them
+(for example an answer that lists every match and so mentions the right teams);
+every change to an automatic score is recorded with its reason in the run's
+`overrides.json`.
 
 **Results.** The main run used Llama 3.1 8B on a Colab T4 GPU with a 16,384-token
 context (`data/eval/runs/colab-llama8b/`). Correct answers out of 11, with retrieval
