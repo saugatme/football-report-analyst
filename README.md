@@ -1,7 +1,7 @@
 # Football Report Analyst
 
-**Teammates: start with [setup_file.md](setup_file.md)** for cloning, data,
-environment setup, the full workflow, and a plain-language explanation.
+**Teammates: start with [SETUP.md](SETUP.md)** for cloning, data, environment
+setup, the full workflow, the evaluation, and a plain-language explanation.
 
 We aim to answer natural-language questions about FIFA World Cup 2026 post-match
 reports, with supporting statistics and citations to the original report pages.
@@ -10,8 +10,8 @@ reports, with supporting statistics and citations to the original report pages.
 > indexing, and retrieval are implemented for the six Group E reports. Standard RAG
 > is connected: BM25, embedding, or hybrid retrieval feeds a local Llama 3.1 8B
 > (through Ollama) that answers with page citations. The group's 11 evaluation
-> questions run and are scored per setup (first local run: `data/eval/runs/local-k5/`).
-> Chart interpretation still requires visual review where a custom semantic parser
+> questions have been run and reviewed by hand for every setup at top-k 5, 10 and 20
+> (results under [Evaluation](#evaluation)). Chart interpretation still requires visual review where a custom semantic parser
 > is unavailable.
 
 ## Extraction implemented so far
@@ -66,7 +66,7 @@ then answers from those chunks only and cites source pages. Both models run
 locally through Ollama; no API key or paid service is needed. Standard RAG
 deliberately does not use the SQL fact store, so numeric and cross-match
 questions depend on what retrieval finds. A no-retrieval mode asks the same
-model without context, as a baseline. Setup and commands are in [SETUP.md](SETUP.md#standard-rag-embeddings-and-answer-generation).
+model without context, as a baseline. Setup and commands are in [SETUP.md](SETUP.md#5-set-up-standard-rag-local-llm).
 
 ## The idea
 
@@ -97,9 +97,8 @@ flowchart LR
     RT -.-> IDX
 ```
 
-Local evaluation (top-k 5, `data/eval/runs/local-k5/`): hybrid retrieval answers
-4 of the 11 questions correctly, against 1/11 with no retrieval. Next: the same
-evaluation at top-k 5, 10 and 20 on a Colab GPU with `notebook/05_colab_evaluation.ipynb`.
+With retrieval, the model answers up to 4 of the 11 evaluation questions correctly
+(5 with a 14B model), against 1 without; see [Evaluation](#evaluation).
 
 ## Starter data
 
@@ -120,15 +119,53 @@ across matches, and one out-of-scope question. Each expected answer was checked
 against the PDFs. `scripts/run_evaluation.py` runs them through the no-retrieval
 baseline and the BM25, dense and hybrid RAG setups, and scores answer accuracy
 (correct / partial / abstained / wrong), retrieval recall@k and citation
-correctness. Flagged answers are checked by hand, with recorded overrides. With
-3–4 questions per category, results show direction, not statistical significance.
+correctness. Every answer is checked by hand, and each change to an automatic
+score is recorded with its reason in the run's `overrides.json`.
+
+**Results.** The main run used Llama 3.1 8B on a Colab T4 GPU with a 16,384-token
+context (`data/eval/runs/colab-llama8b/`). Correct answers out of 11, with retrieval
+recall as the number of the 10 answerable questions whose chunks contained every
+needed fact:
+
+| Setup | top-k 5 | top-k 10 | top-k 20 | Recall (all facts) at 5 / 10 / 20 |
+|---|---:|---:|---:|---:|
+| No retrieval | 1 | – | – | – |
+| BM25 | 3 | 3 | 4 | 3 / 4 / 6 |
+| Dense | 3 | 3 | 3 | 3 / 4 / 6 |
+| Hybrid | 4 | 4 | 3 | 4 / 5 / 7 |
+
+With Qwen 2.5 14B at top-k 10 (`data/eval/runs/colab-qwen14b/`), hybrid answers
+5/11 correctly (BM25 3, dense 2). The same top-k 5 run on a laptop
+(`data/eval/runs/local-k5/`) gave 3 / 2 / 4 for BM25 / dense / hybrid; the one-answer
+difference for dense comes from different hardware, even at temperature 0.
+
+What the results show:
+
+- **Retrieval helps:** every RAG setup beats the no-retrieval baseline, which
+  declines all 11 questions (correct only for the out-of-scope one).
+- **More chunks find the evidence but do not improve answers.** From top-k 5 to 20,
+  hybrid recall of all needed facts rises from 4/10 to 7/10 while correct answers
+  stay at 3–4. The limit is now the model reading and combining the evidence,
+  not retrieval.
+- **Cross-match questions fail even with the evidence present.** With all six match
+  results retrieved, no answer counts the wins correctly (Germany and Côte d'Ivoire,
+  2 each). The group's top scorer and longest distance are never answered correctly.
+- **Large tables are misread.** Only Qwen 14B finds the player who ran furthest in
+  Germany vs Côte d'Ivoire; no setup names all five players with 100% pass completion.
+- **Out-of-scope:** dense and hybrid retrieval answer the whole-World-Cup question
+  from Group E data instead of declining, in every configuration and with both models.
+
+Limitations: 11 questions (3–4 per category) show direction, not statistical
+significance; the questions were also used while developing the chunking; hand
+review changed 9 of Llama's 99 RAG scores and 8 of Qwen's 33, mostly answers that
+list every match and so "mention" the right teams while concluding the wrong one.
 Agentic RAG and GraphRAG remain optional extensions.
 
 ## Repository
 
 ```text
 README.md          Implemented scope and proposed RAG architecture
-SETUP.md           Environment, notebook, API, and test instructions
+SETUP.md           Setup, workflow, evaluation, API, and test instructions
 requirements.txt   Python dependencies
 src/football_report_analyst/extraction/
                    PDF reader, parsers, page evidence, validation, and pipeline
@@ -154,7 +191,7 @@ scripts/run_evaluation.py
                    Runs and scores the evaluation questions per setup
 data/eval/         Evaluation questions and run results (settings and scores)
 tests/             Fixture-based parser, validation, retrieval, and RAG tests
-notebook/          Learning, development, and extraction-runner notebooks
+notebook/          Extraction (03), build and retrieval (04), Colab evaluation (05)
 data/sources.csv   Links to the six reports
 data/raw/          Report PDFs and download manifest
 data/processed/    Extracted JSON and page inventory
@@ -162,5 +199,5 @@ docs/EXTRACTION_AND_RETRIEVAL.md
                    Scope, data contracts, limitations, and Markdown notes
 ```
 
-Start with [setup_file.md](setup_file.md); [SETUP.md](SETUP.md) contains additional API examples. Local environments, caches, and temporary
+Start with [SETUP.md](SETUP.md). Local environments, caches, and temporary
 inspection files under `tmp/` are excluded from Git.

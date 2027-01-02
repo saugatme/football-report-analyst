@@ -1,0 +1,38 @@
+{
+  "hard-1|bm25|k5": {
+    "outcome": "partial",
+    "reason": "Concludes 'Germany won the most matches, with 2 wins'; misses the Côte d'Ivoire tie (named only in its match list) and says Ecuador won the 0-0 match 34."
+  },
+  "hard-1|bm25|k10": {
+    "outcome": "partial",
+    "reason": "Concludes Germany alone, with 3 wins; misses the Côte d'Ivoire tie."
+  },
+  "hard-1|bm25|k20": {
+    "outcome": "partial",
+    "reason": "Concludes 'Germany and Ecuador' tied on 2 wins; Germany is right, Ecuador is wrong and Côte d'Ivoire is missing."
+  },
+  "hard-1|dense|k5": {
+    "outcome": "wrong",
+    "reason": "Concludes 'Ecuador won the most matches'; Germany is matched only from the label 'Ecuador vs Germany'."
+  },
+  "hard-1|dense|k10": {
+    "outcome": "wrong",
+    "reason": "Concludes Ecuador won the most matches; both expected teams appear only in its match list."
+  },
+  "hard-1|dense|k20": {
+    "outcome": "partial",
+    "reason": "Concludes a tie between Germany and Curaçao on 2 wins; Germany is right, Curaçao is wrong and Côte d'Ivoire is missing."
+  },
+  "hard-1|hybrid|k5": {
+    "outcome": "wrong",
+    "reason": "Concludes Ecuador won the most matches, with 1 win; both expected teams appear only in its match list."
+  },
+  "hard-1|hybrid|k10": {
+    "outcome": "wrong",
+    "reason": "Concludes Ecuador won the most matches, with 2 wins; both expected teams appear only in its match list."
+  },
+  "hard-1|hybrid|k20": {
+    "outcome": "wrong",
+    "reason": "Concludes Ecuador won the most matches (2 wins, others 1); both expected teams appear only in its match list."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "easy-3|bm25|k10": {
+    "outcome": "wrong",
+    "reason": "Concludes the Germany goalkeeper had the most involvement (50 vs 30); the matched 63 is from its reading of the timeline."
+  },
+  "intermediate-1|dense|k10": {
+    "outcome": "wrong",
+    "reason": "Gives Germany 49.5% but invents 50.5% for Côte d'Ivoire (100 minus 49.5) and concludes Côte d'Ivoire had more possession."
+  },
+  "intermediate-3|bm25|k10": {
+    "outcome": "partial",
+    "reason": "Answers Manuel NEUER alone; the other 100% players appear only in its list of every player's percentage."
+  },
+  "intermediate-3|dense|k10": {
+    "outcome": "partial",
+    "reason": "Answers BONNY, DOUE, RUEDIGER and wrongly Yahia FOFANA; NEUER and UNDAV are only in its working."
+  },
+  "hard-1|bm25|k10": {
+    "outcome": "partial",
+    "reason": "Concludes Germany alone, with 3 wins (says Germany won match 56); misses the Côte d'Ivoire tie."
+  },
+  "hard-1|dense|k10": {
+    "outcome": "wrong",
+    "reason": "Concludes 'Ecuador won the most matches' before hedging; both expected teams appear only in its match list."
+  },
+  "hard-1|hybrid|k10": {
+    "outcome": "partial",
+    "reason": "Concludes 'Ecuador and Germany' tied on 2 wins; Germany is right, Ecuador is wrong and Côte d'Ivoire is missing."
+  },
+  "hard-2|dense|k10": {
+    "outcome": "wrong",
+    "reason": "Concludes Curaçao scored 2 goals (adds a goal in match 55, lost 0-2); the matched '1' is from its working."
+  }
+}

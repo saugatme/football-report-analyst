@@ -145,7 +145,11 @@ every player:
 The top-k chunks (default 5) go to Llama 3.1 8B with a system prompt: answer only
 from the evidence, state the answer first, cite source file and page, show numbers
 used in comparisons, and say "I don't know" when the evidence is insufficient.
-Generation uses temperature 0 and a fixed seed. Chunks that need visual
+Generation uses temperature 0, a fixed seed, and a cap of 2,048 generated tokens
+(`FRA_NUM_PREDICT`): in one Colab run Llama 3.1 8B repeated itself for ~24,000
+tokens until the request timed out, while the longest other answer in any run was
+about 1,250 tokens. Answers cut off at the cap are recorded and flagged for review.
+Chunks that need visual
 verification are sent as text with a warning, because the model cannot read the
 page images. The output includes the retrieved chunks and pages, token counts,
 timing, and a flag when the prompt may exceed the context window.
@@ -178,6 +182,19 @@ within a tolerance after removing citation and label digits, whole-word names
 ignoring accents, every name for ties, and refusal phrases. Its known blind spots
 are recorded per question and resolved by hand through `overrides.json`, so every
 change to an automatic score has a written reason.
+
+Evaluation runs (results in the README):
+
+| Run | Model | Machine | Context | top-k | Hand overrides |
+|---|---|---|---:|---|---:|
+| `local-k5` | Llama 3.1 8B | laptop, 4 GB GPU | 8,192 | 5 | 3 of 33 |
+| `colab-llama8b` | Llama 3.1 8B | Colab T4 | 16,384 | 5, 10, 20 | 9 of 99 |
+| `colab-qwen14b` | Qwen 2.5 14B | Colab T4 | 16,384 | 10 | 8 of 33 |
+
+`local-k5-row-chunks` is the first local run, made before whole-table chunks were
+added; it is kept for reference. Override counts are out of the RAG answers; the
+no-retrieval answers needed none. At top-k 20 the largest prompt was about 12,600
+tokens, inside the 16,384-token context, so no evidence was truncated.
 
 ## Notebook workflow
 

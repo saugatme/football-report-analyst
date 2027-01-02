@@ -1,0 +1,22 @@
+{
+  "run_id": "colab-qwen14b",
+  "llm_model": "qwen2.5:14b",
+  "embed_model": "nomic-embed-text",
+  "num_ctx": 16384,
+  "machine": "colab-t4",
+  "git_commit": "fcfa0e3",
+  "python": "3.13.18",
+  "system": "Linux",
+  "started": "2026-12-31T16:36:19",
+  "questions_file": "data/eval/questions.json",
+  "setups": [
+    "no_retrieval",
+    "bm25",
+    "dense",
+    "hybrid"
+  ],
+  "top_k": [
+    10
+  ],
+  "finished": "2026-12-31T16:49:43"
+}

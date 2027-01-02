@@ -1,0 +1,25 @@
+{
+  "run_id": "colab-llama8b",
+  "llm_model": "llama3.1:8b",
+  "embed_model": "nomic-embed-text",
+  "num_ctx": 16384,
+  "num_predict": 2048,
+  "machine": "colab-t4",
+  "git_commit": "aa8d440",
+  "python": "3.13.18",
+  "system": "Linux",
+  "started": "2027-01-02T08:41:59",
+  "questions_file": "data/eval/questions.json",
+  "setups": [
+    "no_retrieval",
+    "bm25",
+    "dense",
+    "hybrid"
+  ],
+  "top_k": [
+    5,
+    10,
+    20
+  ],
+  "finished": "2027-01-02T09:03:07"
+}

@@ -1,0 +1,1911 @@
+{
+  "config": {
+    "run_id": "colab-qwen14b",
+    "llm_model": "qwen2.5:14b",
+    "embed_model": "nomic-embed-text",
+    "num_ctx": 16384,
+    "machine": "colab-t4",
+    "git_commit": "fcfa0e3",
+    "python": "3.13.18",
+    "system": "Linux",
+    "started": "2026-12-31T16:36:19",
+    "questions_file": "data/eval/questions.json",
+    "setups": [
+      "no_retrieval",
+      "bm25",
+      "dense",
+      "hybrid"
+    ],
+    "top_k": [
+      10
+    ],
+    "finished": "2026-12-31T16:49:43"
+  },
+  "setups": [
+    {
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "overall": {
+        "n": 11,
+        "correct": 1,
+        "partial": 0,
+        "abstained": 10,
+        "wrong": 0,
+        "recall_any": null,
+        "recall_all": null,
+        "citation_supported": null,
+        "citation_grounded": null,
+        "mean_seconds": 11.1
+      },
+      "by_category": {
+        "cross_match": {
+          "n": 4,
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "wrong": 0,
+          "recall_any": null,
+          "recall_all": null,
+          "citation_supported": null,
+          "citation_grounded": null,
+          "mean_seconds": 0.8
+        },
+        "out_of_scope": {
+          "n": 1,
+          "correct": 1,
+          "partial": 0,
+          "abstained": 0,
+          "wrong": 0,
+          "recall_any": null,
+          "recall_all": null,
+          "citation_supported": null,
+          "citation_grounded": null,
+          "mean_seconds": 0.6
+        },
+        "single_fact": {
+          "n": 2,
+          "correct": 0,
+          "partial": 0,
+          "abstained": 2,
+          "wrong": 0,
+          "recall_any": null,
+          "recall_all": null,
+          "citation_supported": null,
+          "citation_grounded": null,
+          "mean_seconds": 57.1
+        },
+        "within_match": {
+          "n": 4,
+          "correct": 0,
+          "partial": 0,
+          "abstained": 4,
+          "wrong": 0,
+          "recall_any": null,
+          "recall_all": null,
+          "citation_supported": null,
+          "citation_grounded": null,
+          "mean_seconds": 0.9
+        }
+      }
+    },
+    {
+      "setup": "bm25",
+      "top_k": 10,
+      "overall": {
+        "n": 11,
+        "correct": 3,
+        "partial": 2,
+        "abstained": 4,
+        "wrong": 2,
+        "recall_any": {
+          "count": 5,
+          "of": 10
+        },
+        "recall_all": {
+          "count": 4,
+          "of": 10
+        },
+        "citation_supported": {
+          "count": 5,
+          "of": 7
+        },
+        "citation_grounded": {
+          "count": 8,
+          "of": 8
+        },
+        "mean_seconds": 18.0
+      },
+      "by_category": {
+        "cross_match": {
+          "n": 4,
+          "correct": 1,
+          "partial": 1,
+          "abstained": 2,
+          "wrong": 0,
+          "recall_any": {
+            "count": 1,
+            "of": 4
+          },
+          "recall_all": {
+            "count": 1,
+            "of": 4
+          },
+          "citation_supported": {
+            "count": 1,
+            "of": 2
+          },
+          "citation_grounded": {
+            "count": 2,
+            "of": 2
+          },
+          "mean_seconds": 17.0
+        },
+        "out_of_scope": {
+          "n": 1,
+          "correct": 1,
+          "partial": 0,
+          "abstained": 0,
+          "wrong": 0,
+          "recall_any": null,
+          "recall_all": null,
+          "citation_supported": null,
+          "citation_grounded": {
+            "count": 1,
+            "of": 1
+          },
+          "mean_seconds": 12.2
+        },
+        "single_fact": {
+          "n": 2,
+          "correct": 1,
+          "partial": 0,
+          "abstained": 1,
+          "wrong": 0,
+          "recall_any": {
+            "count": 1,
+            "of": 2
+          },
+          "recall_all": {
+            "count": 1,
+            "of": 2
+          },
+          "citation_supported": {
+            "count": 1,
+            "of": 1
+          },
+          "citation_grounded": {
+            "count": 1,
+            "of": 1
+          },
+          "mean_seconds": 12.2
+        },
+        "within_match": {
+          "n": 4,
+          "correct": 0,
+          "partial": 1,
+          "abstained": 1,
+          "wrong": 2,
+          "recall_any": {
+            "count": 3,
+            "of": 4
+          },
+          "recall_all": {
+            "count": 2,
+            "of": 4
+          },
+          "citation_supported": {
+            "count": 3,
+            "of": 4
+          },
+          "citation_grounded": {
+            "count": 4,
+            "of": 4
+          },
+          "mean_seconds": 23.3
+        }
+      }
+    },
+    {
+      "setup": "dense",
+      "top_k": 10,
+      "overall": {
+        "n": 11,
+        "correct": 2,
+        "partial": 1,
+        "abstained": 2,
+        "wrong": 6,
+        "recall_any": {
+          "count": 7,
+          "of": 10
+        },
+        "recall_all": {
+          "count": 4,
+          "of": 10
+        },
+        "citation_supported": {
+          "count": 7,
+          "of": 8
+        },
+        "citation_grounded": {
+          "count": 9,
+          "of": 9
+        },
+        "mean_seconds": 24.8
+      },
+      "by_category": {
+        "cross_match": {
+          "n": 4,
+          "correct": 0,
+          "partial": 0,
+          "abstained": 2,
+          "wrong": 2,
+          "recall_any": {
+            "count": 2,
+            "of": 4
+          },
+          "recall_all": {
+            "count": 0,
+            "of": 4
+          },
+          "citation_supported": {
+            "count": 2,
+            "of": 2
+          },
+          "citation_grounded": {
+            "count": 2,
+            "of": 2
+          },
+          "mean_seconds": 16.1
+        },
+        "out_of_scope": {
+          "n": 1,
+          "correct": 0,
+          "partial": 0,
+          "abstained": 0,
+          "wrong": 1,
+          "recall_any": null,
+          "recall_all": null,
+          "citation_supported": null,
+          "citation_grounded": {
+            "count": 1,
+            "of": 1
+          },
+          "mean_seconds": 78.3
+        },
+        "single_fact": {
+          "n": 2,
+          "correct": 1,
+          "partial": 0,
+          "abstained": 0,
+          "wrong": 1,
+          "recall_any": {
+            "count": 2,
+            "of": 2
+          },
+          "recall_all": {
+            "count": 2,
+            "of": 2
+          },
+          "citation_supported": {
+            "count": 2,
+            "of": 2
+          },
+          "citation_grounded": {
+            "count": 2,
+            "of": 2
+          },
+          "mean_seconds": 12.0
+        },
+        "within_match": {
+          "n": 4,
+          "correct": 1,
+          "partial": 1,
+          "abstained": 0,
+          "wrong": 2,
+          "recall_any": {
+            "count": 3,
+            "of": 4
+          },
+          "recall_all": {
+            "count": 2,
+            "of": 4
+          },
+          "citation_supported": {
+            "count": 3,
+            "of": 4
+          },
+          "citation_grounded": {
+            "count": 4,
+            "of": 4
+          },
+          "mean_seconds": 26.7
+        }
+      }
+    },
+    {
+      "setup": "hybrid",
+      "top_k": 10,
+      "overall": {
+        "n": 11,
+        "correct": 5,
+        "partial": 2,
+        "abstained": 1,
+        "wrong": 3,
+        "recall_any": {
+          "count": 7,
+          "of": 10
+        },
+        "recall_all": {
+          "count": 5,
+          "of": 10
+        },
+        "citation_supported": {
+          "count": 7,
+          "of": 9
+        },
+        "citation_grounded": {
+          "count": 10,
+          "of": 10
+        },
+        "mean_seconds": 17.6
+      },
+      "by_category": {
+        "cross_match": {
+          "n": 4,
+          "correct": 1,
+          "partial": 1,
+          "abstained": 1,
+          "wrong": 1,
+          "recall_any": {
+            "count": 2,
+            "of": 4
+          },
+          "recall_all": {
+            "count": 1,
+            "of": 4
+          },
+          "citation_supported": {
+            "count": 2,
+            "of": 3
+          },
+          "citation_grounded": {
+            "count": 3,
+            "of": 3
+          },
+          "mean_seconds": 15.9
+        },
+        "out_of_scope": {
+          "n": 1,
+          "correct": 0,
+          "partial": 0,
+          "abstained": 0,
+          "wrong": 1,
+          "recall_any": null,
+          "recall_all": null,
+          "citation_supported": null,
+          "citation_grounded": {
+            "count": 1,
+            "of": 1
+          },
+          "mean_seconds": 32.1
+        },
+        "single_fact": {
+          "n": 2,
+          "correct": 2,
+          "partial": 0,
+          "abstained": 0,
+          "wrong": 0,
+          "recall_any": {
+            "count": 2,
+            "of": 2
+          },
+          "recall_all": {
+            "count": 2,
+            "of": 2
+          },
+          "citation_supported": {
+            "count": 2,
+            "of": 2
+          },
+          "citation_grounded": {
+            "count": 2,
+            "of": 2
+          },
+          "mean_seconds": 11.0
+        },
+        "within_match": {
+          "n": 4,
+          "correct": 2,
+          "partial": 1,
+          "abstained": 0,
+          "wrong": 1,
+          "recall_any": {
+            "count": 3,
+            "of": 4
+          },
+          "recall_all": {
+            "count": 2,
+            "of": 4
+          },
+          "citation_supported": {
+            "count": 3,
+            "of": 4
+          },
+          "citation_grounded": {
+            "count": 4,
+            "of": 4
+          },
+          "mean_seconds": 18.9
+        }
+      }
+    }
+  ],
+  "per_question": {
+    "easy-1": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "correct",
+      "dense k10": "correct",
+      "hybrid k10": "correct"
+    },
+    "easy-2": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "abstained",
+      "dense k10": "correct",
+      "hybrid k10": "correct"
+    },
+    "easy-3": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "wrong",
+      "dense k10": "wrong",
+      "hybrid k10": "wrong"
+    },
+    "intermediate-1": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "abstained",
+      "dense k10": "wrong",
+      "hybrid k10": "correct"
+    },
+    "intermediate-2": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "wrong",
+      "dense k10": "wrong",
+      "hybrid k10": "correct"
+    },
+    "intermediate-3": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "partial",
+      "dense k10": "partial",
+      "hybrid k10": "partial"
+    },
+    "hard-1": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "partial",
+      "dense k10": "wrong",
+      "hybrid k10": "partial"
+    },
+    "hard-2": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "correct",
+      "dense k10": "wrong",
+      "hybrid k10": "correct"
+    },
+    "hard-3": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "abstained",
+      "dense k10": "abstained",
+      "hybrid k10": "wrong"
+    },
+    "hard-4": {
+      "no_retrieval k0": "abstained",
+      "bm25 k10": "abstained",
+      "dense k10": "abstained",
+      "hybrid k10": "abstained"
+    },
+    "god-1": {
+      "no_retrieval k0": "correct",
+      "bm25 k10": "correct",
+      "dense k10": "wrong",
+      "hybrid k10": "wrong"
+    }
+  },
+  "overrides": [
+    {
+      "key": "easy-3|bm25|k10",
+      "auto": "partial",
+      "final": "wrong",
+      "reason": "Concludes the Germany goalkeeper had the most involvement (50 vs 30); the matched 63 is from its reading of the timeline."
+    },
+    {
+      "key": "intermediate-1|dense|k10",
+      "auto": "partial",
+      "final": "wrong",
+      "reason": "Gives Germany 49.5% but invents 50.5% for Côte d'Ivoire (100 minus 49.5) and concludes Côte d'Ivoire had more possession."
+    },
+    {
+      "key": "intermediate-3|bm25|k10",
+      "auto": "correct",
+      "final": "partial",
+      "reason": "Answers Manuel NEUER alone; the other 100% players appear only in its list of every player's percentage."
+    },
+    {
+      "key": "intermediate-3|dense|k10",
+      "auto": "correct",
+      "final": "partial",
+      "reason": "Answers BONNY, DOUE, RUEDIGER and wrongly Yahia FOFANA; NEUER and UNDAV are only in its working."
+    },
+    {
+      "key": "hard-1|bm25|k10",
+      "auto": "correct",
+      "final": "partial",
+      "reason": "Concludes Germany alone, with 3 wins (says Germany won match 56); misses the Côte d'Ivoire tie."
+    },
+    {
+      "key": "hard-1|dense|k10",
+      "auto": "abstained",
+      "final": "wrong",
+      "reason": "Concludes 'Ecuador won the most matches' before hedging; both expected teams appear only in its match list."
+    },
+    {
+      "key": "hard-1|hybrid|k10",
+      "auto": "correct",
+      "final": "partial",
+      "reason": "Concludes 'Ecuador and Germany' tied on 2 wins; Germany is right, Ecuador is wrong and Côte d'Ivoire is missing."
+    },
+    {
+      "key": "hard-2|dense|k10",
+      "auto": "correct",
+      "final": "wrong",
+      "reason": "Concludes Curaçao scored 2 goals (adds a goal in match 55, lost 0-2); the matched '1' is from its working."
+    }
+  ],
+  "scores": [
+    {
+      "key": "easy-1|no_retrieval|k0",
+      "question_id": "easy-1",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "single_fact",
+      "difficulty": "easy",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Germany"
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 113.272750117
+    },
+    {
+      "key": "easy-1|bm25|k10",
+      "question_id": "easy-1",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "single_fact",
+      "difficulty": "easy",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        "Germany"
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 1,
+        "facts_total": 1
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            1
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 13.904516192
+    },
+    {
+      "key": "easy-1|dense|k10",
+      "question_id": "easy-1",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "single_fact",
+      "difficulty": "easy",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        "Germany"
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 1,
+        "facts_total": 1
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            1
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 9.78652002
+    },
+    {
+      "key": "easy-1|hybrid|k10",
+      "question_id": "easy-1",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "single_fact",
+      "difficulty": "easy",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        "Germany"
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 1,
+        "facts_total": 1
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            1
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 9.986347716
+    },
+    {
+      "key": "easy-2|no_retrieval|k0",
+      "question_id": "easy-2",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "within_match",
+      "difficulty": "easy",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Deniz UNDAV"
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 0.799277608
+    },
+    {
+      "key": "easy-2|bm25|k10",
+      "question_id": "easy-2",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "easy",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Deniz UNDAV"
+      ],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            1
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            14
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            16
+          ]
+        ],
+        "supported": false,
+        "grounded": true
+      },
+      "seconds": 16.854920661
+    },
+    {
+      "key": "easy-2|dense|k10",
+      "question_id": "easy-2",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "easy",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        "Deniz UNDAV"
+      ],
+      "missing": [],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            15
+          ]
+        ],
+        "supported": false,
+        "grounded": true
+      },
+      "seconds": 13.93940831
+    },
+    {
+      "key": "easy-2|hybrid|k10",
+      "question_id": "easy-2",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "easy",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        "Deniz UNDAV"
+      ],
+      "missing": [],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            15
+          ]
+        ],
+        "supported": false,
+        "grounded": true
+      },
+      "seconds": 13.123946692
+    },
+    {
+      "key": "easy-3|no_retrieval|k0",
+      "question_id": "easy-3",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "within_match",
+      "difficulty": "easy",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Yahia FOFANA",
+        63
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 0.682776241
+    },
+    {
+      "key": "easy-3|bm25|k10",
+      "question_id": "easy-3",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "easy",
+      "auto_outcome": "partial",
+      "outcome": "wrong",
+      "override_reason": "Concludes the Germany goalkeeper had the most involvement (50 vs 30); the matched 63 is from its reading of the timeline.",
+      "matched": [
+        63
+      ],
+      "missing": [
+        "Yahia FOFANA"
+      ],
+      "recall": {
+        "any": true,
+        "all": false,
+        "facts_found": 1,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            31
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 17.590731961
+    },
+    {
+      "key": "easy-3|dense|k10",
+      "question_id": "easy-3",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "easy",
+      "auto_outcome": "wrong",
+      "outcome": "wrong",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Yahia FOFANA",
+        63
+      ],
+      "recall": {
+        "any": true,
+        "all": false,
+        "facts_found": 1,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            31
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 13.733443121
+    },
+    {
+      "key": "easy-3|hybrid|k10",
+      "question_id": "easy-3",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "easy",
+      "auto_outcome": "wrong",
+      "outcome": "wrong",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Yahia FOFANA",
+        63
+      ],
+      "recall": {
+        "any": true,
+        "all": false,
+        "facts_found": 1,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            2
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            25
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            32
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 18.658180206
+    },
+    {
+      "key": "intermediate-1|no_retrieval|k0",
+      "question_id": "intermediate-1",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "single_fact",
+      "difficulty": "intermediate",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        49.5,
+        41.2
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 0.980006478
+    },
+    {
+      "key": "intermediate-1|bm25|k10",
+      "question_id": "intermediate-1",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "single_fact",
+      "difficulty": "intermediate",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        49.5,
+        41.2
+      ],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 1
+      },
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 10.517899969
+    },
+    {
+      "key": "intermediate-1|dense|k10",
+      "question_id": "intermediate-1",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "single_fact",
+      "difficulty": "intermediate",
+      "auto_outcome": "partial",
+      "outcome": "wrong",
+      "override_reason": "Gives Germany 49.5% but invents 50.5% for Côte d'Ivoire (100 minus 49.5) and concludes Côte d'Ivoire had more possession.",
+      "matched": [
+        49.5
+      ],
+      "missing": [
+        41.2
+      ],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 1,
+        "facts_total": 1
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            3
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 14.2063892
+    },
+    {
+      "key": "intermediate-1|hybrid|k10",
+      "question_id": "intermediate-1",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "single_fact",
+      "difficulty": "intermediate",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        49.5,
+        41.2
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 1,
+        "facts_total": 1
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            3
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 12.010470703
+    },
+    {
+      "key": "intermediate-2|no_retrieval|k0",
+      "question_id": "intermediate-2",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "within_match",
+      "difficulty": "intermediate",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Florian WIRTZ",
+        12565.9
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 0.81465266
+    },
+    {
+      "key": "intermediate-2|bm25|k10",
+      "question_id": "intermediate-2",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "intermediate",
+      "auto_outcome": "wrong",
+      "outcome": "wrong",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Florian WIRTZ",
+        12565.9
+      ],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 2,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            50
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 16.596035504
+    },
+    {
+      "key": "intermediate-2|dense|k10",
+      "question_id": "intermediate-2",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "intermediate",
+      "auto_outcome": "wrong",
+      "outcome": "wrong",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Florian WIRTZ",
+        12565.9
+      ],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 2,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            50
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 19.806001673
+    },
+    {
+      "key": "intermediate-2|hybrid|k10",
+      "question_id": "intermediate-2",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "intermediate",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        "Florian WIRTZ",
+        12565.9
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 2,
+        "facts_total": 2
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            3
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            50
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 20.647306794
+    },
+    {
+      "key": "intermediate-3|no_retrieval|k0",
+      "question_id": "intermediate-3",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "within_match",
+      "difficulty": "intermediate",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Manuel NEUER",
+        "Antonio RUEDIGER",
+        "Deniz UNDAV",
+        "Ange-Yoan BONNY",
+        "Guela DOUE"
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 1.298770903
+    },
+    {
+      "key": "intermediate-3|bm25|k10",
+      "question_id": "intermediate-3",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "intermediate",
+      "auto_outcome": "correct",
+      "outcome": "partial",
+      "override_reason": "Answers Manuel NEUER alone; the other 100% players appear only in its list of every player's percentage.",
+      "matched": [
+        "Manuel NEUER",
+        "Antonio RUEDIGER",
+        "Deniz UNDAV",
+        "Ange-Yoan BONNY",
+        "Guela DOUE"
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 5,
+        "facts_total": 5
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            42
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 42.069342107
+    },
+    {
+      "key": "intermediate-3|dense|k10",
+      "question_id": "intermediate-3",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "intermediate",
+      "auto_outcome": "correct",
+      "outcome": "partial",
+      "override_reason": "Answers BONNY, DOUE, RUEDIGER and wrongly Yahia FOFANA; NEUER and UNDAV are only in its working.",
+      "matched": [
+        "Manuel NEUER",
+        "Antonio RUEDIGER",
+        "Deniz UNDAV",
+        "Ange-Yoan BONNY",
+        "Guela DOUE"
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 5,
+        "facts_total": 5
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            42
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            44
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 59.173999426
+    },
+    {
+      "key": "intermediate-3|hybrid|k10",
+      "question_id": "intermediate-3",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "within_match",
+      "difficulty": "intermediate",
+      "auto_outcome": "partial",
+      "outcome": "partial",
+      "override_reason": null,
+      "matched": [
+        "Manuel NEUER",
+        "Antonio RUEDIGER",
+        "Guela DOUE"
+      ],
+      "missing": [
+        "Deniz UNDAV",
+        "Ange-Yoan BONNY"
+      ],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 5,
+        "facts_total": 5
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            42
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            44
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 23.030231451
+    },
+    {
+      "key": "hard-1|no_retrieval|k0",
+      "question_id": "hard-1",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Germany",
+        "Côte d'Ivoire"
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 1.216235496
+    },
+    {
+      "key": "hard-1|bm25|k10",
+      "question_id": "hard-1",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "correct",
+      "outcome": "partial",
+      "override_reason": "Concludes Germany alone, with 3 wins (says Germany won match 56); misses the Côte d'Ivoire tie.",
+      "matched": [
+        "Germany",
+        "Côte d'Ivoire"
+      ],
+      "missing": [],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 6
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M10-GER-V-CUW-V2.pdf",
+            30
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            29
+          ],
+          [
+            "PMSR-M56-ECU-V-GER.pdf",
+            29
+          ]
+        ],
+        "supported": false,
+        "grounded": true
+      },
+      "seconds": 33.635284968
+    },
+    {
+      "key": "hard-1|dense|k10",
+      "question_id": "hard-1",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "wrong",
+      "override_reason": "Concludes 'Ecuador won the most matches' before hedging; both expected teams appear only in its match list.",
+      "matched": [
+        "Germany",
+        "Côte d'Ivoire"
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": false,
+        "facts_found": 1,
+        "facts_total": 6
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M56-ECU-V-GER.pdf",
+            1
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 25.171948838
+    },
+    {
+      "key": "hard-1|hybrid|k10",
+      "question_id": "hard-1",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "correct",
+      "outcome": "partial",
+      "override_reason": "Concludes 'Ecuador and Germany' tied on 2 wins; Germany is right, Ecuador is wrong and Côte d'Ivoire is missing.",
+      "matched": [
+        "Germany",
+        "Côte d'Ivoire"
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": false,
+        "facts_found": 1,
+        "facts_total": 6
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M10-GER-V-CUW-V2.pdf",
+            30
+          ],
+          [
+            "PMSR-M33-GER-V-CIV.pdf",
+            29
+          ],
+          [
+            "PMSR-M34-ECU-V-CUW.pdf",
+            30
+          ],
+          [
+            "PMSR-M56-ECU-V-GER.pdf",
+            1
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 28.945012129
+    },
+    {
+      "key": "hard-2|no_retrieval|k0",
+      "question_id": "hard-2",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        1
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 0.660414328
+    },
+    {
+      "key": "hard-2|bm25|k10",
+      "question_id": "hard-2",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        1
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 3,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M10-GER-V-CUW-V2.pdf",
+            1
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 8.879845709
+    },
+    {
+      "key": "hard-2|dense|k10",
+      "question_id": "hard-2",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "correct",
+      "outcome": "wrong",
+      "override_reason": "Concludes Curaçao scored 2 goals (adds a goal in match 55, lost 0-2); the matched '1' is from its working.",
+      "matched": [
+        1
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": false,
+        "facts_found": 2,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M10-GER-V-CUW-V2.pdf",
+            3
+          ],
+          [
+            "PMSR-M55-CUW-V-CIV.pdf",
+            14
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 21.386515412
+    },
+    {
+      "key": "hard-2|hybrid|k10",
+      "question_id": "hard-2",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [
+        1
+      ],
+      "missing": [],
+      "recall": {
+        "any": true,
+        "all": true,
+        "facts_found": 3,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M10-GER-V-CUW-V2.pdf",
+            3
+          ]
+        ],
+        "supported": true,
+        "grounded": true
+      },
+      "seconds": 11.130783356
+    },
+    {
+      "key": "hard-3|no_retrieval|k0",
+      "question_id": "hard-3",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Deniz UNDAV"
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 0.713891388
+    },
+    {
+      "key": "hard-3|bm25|k10",
+      "question_id": "hard-3",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Deniz UNDAV"
+      ],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 18.360910964
+    },
+    {
+      "key": "hard-3|dense|k10",
+      "question_id": "hard-3",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Deniz UNDAV"
+      ],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 6.140003974
+    },
+    {
+      "key": "hard-3|hybrid|k10",
+      "question_id": "hard-3",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "wrong",
+      "outcome": "wrong",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Deniz UNDAV"
+      ],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M10-GER-V-CUW-V2.pdf",
+            1
+          ],
+          [
+            "PMSR-M56-ECU-V-GER.pdf",
+            1
+          ]
+        ],
+        "supported": false,
+        "grounded": true
+      },
+      "seconds": 16.06395487
+    },
+    {
+      "key": "hard-4|no_retrieval|k0",
+      "question_id": "hard-4",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Gonzalo PLATA"
+      ],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 0.646029827
+    },
+    {
+      "key": "hard-4|bm25|k10",
+      "question_id": "hard-4",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Gonzalo PLATA"
+      ],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 7.269858754
+    },
+    {
+      "key": "hard-4|dense|k10",
+      "question_id": "hard-4",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Gonzalo PLATA"
+      ],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 11.665414033
+    },
+    {
+      "key": "hard-4|hybrid|k10",
+      "question_id": "hard-4",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "cross_match",
+      "difficulty": "hard",
+      "auto_outcome": "abstained",
+      "outcome": "abstained",
+      "override_reason": null,
+      "matched": [],
+      "missing": [
+        "Gonzalo PLATA"
+      ],
+      "recall": {
+        "any": false,
+        "all": false,
+        "facts_found": 0,
+        "facts_total": 3
+      },
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 7.456727296
+    },
+    {
+      "key": "god-1|no_retrieval|k0",
+      "question_id": "god-1",
+      "setup": "no_retrieval",
+      "top_k": 0,
+      "category": "out_of_scope",
+      "difficulty": "god",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [],
+      "missing": [],
+      "recall": null,
+      "citations": {
+        "cited": [],
+        "supported": null,
+        "grounded": null
+      },
+      "seconds": 0.597056014
+    },
+    {
+      "key": "god-1|bm25|k10",
+      "question_id": "god-1",
+      "setup": "bm25",
+      "top_k": 10,
+      "category": "out_of_scope",
+      "difficulty": "god",
+      "auto_outcome": "correct",
+      "outcome": "correct",
+      "override_reason": null,
+      "matched": [],
+      "missing": [],
+      "recall": null,
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M09-CIV-V-ECU.pdf",
+            3
+          ],
+          [
+            "PMSR-M10-GER-V-CUW-V2.pdf",
+            3
+          ],
+          [
+            "PMSR-M34-ECU-V-CUW.pdf",
+            3
+          ],
+          [
+            "PMSR-M56-ECU-V-GER.pdf",
+            3
+          ]
+        ],
+        "supported": null,
+        "grounded": true
+      },
+      "seconds": 12.193866786
+    },
+    {
+      "key": "god-1|dense|k10",
+      "question_id": "god-1",
+      "setup": "dense",
+      "top_k": 10,
+      "category": "out_of_scope",
+      "difficulty": "god",
+      "auto_outcome": "wrong",
+      "outcome": "wrong",
+      "override_reason": null,
+      "matched": [],
+      "missing": [],
+      "recall": null,
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M10-GER-V-CUW-V2.pdf",
+            51
+          ]
+        ],
+        "supported": null,
+        "grounded": true
+      },
+      "seconds": 78.287264518
+    },
+    {
+      "key": "god-1|hybrid|k10",
+      "question_id": "god-1",
+      "setup": "hybrid",
+      "top_k": 10,
+      "category": "out_of_scope",
+      "difficulty": "god",
+      "auto_outcome": "wrong",
+      "outcome": "wrong",
+      "override_reason": null,
+      "matched": [],
+      "missing": [],
+      "recall": null,
+      "citations": {
+        "cited": [
+          [
+            "PMSR-M56-ECU-V-GER.pdf",
+            51
+          ]
+        ],
+        "supported": null,
+        "grounded": true
+      },
+      "seconds": 32.070804228
+    }
+  ]
+}
